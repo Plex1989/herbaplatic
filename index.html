@@ -20,16 +20,16 @@
       background-color: #0F2942;
       color: #FFFFFF;
       border-right: 1px solid #1E3A5F;
-      padding: 0.55rem 0.25rem;
-      font-size: 0.63rem;
+      padding: 0.55rem 0.2rem;
+      font-size: 0.62rem;
       letter-spacing: 0.02em;
       white-space: nowrap;
     }
     .paper-row td {
       border-right: 1px solid #CBD5E1;
       border-bottom: 1.5px solid #94A3B8;
-      padding: 0.45rem 0.25rem;
-      font-size: 0.74rem;
+      padding: 0.45rem 0.2rem;
+      font-size: 0.73rem;
     }
     .paper-row:nth-child(odd) { background-color: #FFFFFF; }
     .paper-row:nth-child(even) { background-color: #F1F5F9; }
@@ -42,7 +42,7 @@
     }
     .active-entry-row td {
       border-right: 1px solid #CBD5E1;
-      padding: 0.4rem 0.2rem;
+      padding: 0.4rem 0.18rem;
     }
 
     input[type=number]::-webkit-inner-spin-button,
@@ -56,8 +56,8 @@
       width: 100%;
       border: 1.5px solid #94A3B8;
       border-radius: 0.4rem;
-      padding: 0.42rem 0.3rem;
-      font-size: 0.74rem;
+      padding: 0.42rem 0.25rem;
+      font-size: 0.73rem;
       font-weight: 700;
       background-color: #FFFFFF;
       color: #0F172A;
@@ -190,29 +190,31 @@
         <form id="registro-form" onsubmit="verificarYGuardarRegistro(event)" class="overflow-x-auto">
           <input type="hidden" id="edit-registro-id" value="" />
           <datalist id="datalist-envases"></datalist>
+          <datalist id="datalist-tamanos"></datalist>
           <datalist id="datalist-roscas"></datalist>
           <datalist id="datalist-materiales"></datalist>
           <datalist id="datalist-colores"></datalist>
 
-          <table class="w-full min-w-[1140px] table-fixed border-collapse paper-table">
+          <table class="w-full min-w-[1180px] table-fixed border-collapse paper-table">
             <thead>
               <tr class="uppercase text-left">
-                <th class="w-[6%]">Fecha</th>
-                <th class="w-[10%]">Producto *</th>
-                <th class="w-[5%]">Rosca *</th>
-                <th class="w-[6%]">Material *</th>
-                <th class="w-[6.5%]">Color *</th>
-                <th class="w-[7.5%]">Turno *</th>
-                <th id="th-cavidades" class="w-[6.5%]">Cav.</th>
-                <th class="w-[5%]">Golp/m</th>
-                <th class="w-[6%]">Cant. *</th>
-                <th class="w-[5%]">Peso(g)</th>
-                <th class="w-[5.5%]">Kilos</th>
-                <th class="w-[5%]">Conteo</th>
-                <th class="w-[6.5%]">Op. 1 *</th>
-                <th class="w-[6.5%]">Op. 2</th>
-                <th class="w-[8%]">Observ.</th>
-                <th class="w-[5.5%] text-center">Acción</th>
+                <th class="w-[5.5%]">Fecha</th>
+                <th class="w-[9%]">Producto *</th>
+                <th id="th-tamano" class="w-[5%]">Tamaño *</th>
+                <th class="w-[4.8%]">Rosca *</th>
+                <th class="w-[5.8%]">Material *</th>
+                <th class="w-[6%]">Color *</th>
+                <th class="w-[7%]">Turno *</th>
+                <th id="th-cavidades" class="w-[6%]">Cav.</th>
+                <th class="w-[4.8%]">Golp/m</th>
+                <th class="w-[5.8%]">Cant. *</th>
+                <th class="w-[4.8%]">Peso(g)</th>
+                <th class="w-[5.2%]">Kilos</th>
+                <th class="w-[4.8%]">Conteo</th>
+                <th class="w-[6.2%]">Op. 1 *</th>
+                <th class="w-[6.2%]">Op. 2</th>
+                <th class="w-[7.8%]">Observ.</th>
+                <th class="w-[5.3%] text-center">Acción</th>
               </tr>
             </thead>
 
@@ -225,22 +227,32 @@
                   NUEVO ➔
                 </td>
 
+                <!-- Producto / Envase -->
                 <td>
                   <input type="text" id="reg-envase" list="datalist-envases" oninput="forzarMayus(this); verificarSimilitud('envase')" placeholder="PREFORMA" required class="sheet-input border-teal-500" autocomplete="off" />
                 </td>
 
+                <!-- Tamaño (Solo Inyección, ej. #35, #33) -->
+                <td id="td-tamano">
+                  <input type="text" id="reg-tamano" list="datalist-tamanos" oninput="forzarMayus(this); verificarSimilitud('tamano')" placeholder="#35" class="sheet-input text-center border-teal-400" autocomplete="off" />
+                </td>
+
+                <!-- Rosca -->
                 <td>
                   <input type="text" id="reg-rosca" list="datalist-roscas" oninput="forzarMayus(this); verificarSimilitud('rosca')" placeholder="R38" required class="sheet-input" autocomplete="off" />
                 </td>
 
+                <!-- Material -->
                 <td>
                   <input type="text" id="reg-material" list="datalist-materiales" oninput="forzarMayus(this); verificarSimilitud('material')" placeholder="PET" required class="sheet-input" autocomplete="off" />
                 </td>
 
+                <!-- Color / Tono -->
                 <td>
                   <input type="text" id="reg-color" list="datalist-colores" oninput="forzarMayus(this); verificarSimilitud('color')" placeholder="ÁMBAR" required class="sheet-input" autocomplete="off" />
                 </td>
 
+                <!-- Turno (Horario) -->
                 <td>
                   <select id="reg-turno" onchange="onParametrosProduccionChange()" required class="sheet-input">
                     <option value="1°">1° (8-3)</option>
@@ -249,27 +261,33 @@
                   </select>
                 </td>
 
+                <!-- Cavidades Trabajando -->
                 <td id="td-cavidades">
                   <select id="reg-cavidades" onchange="onParametrosProduccionChange()" class="sheet-input font-extrabold">
                   </select>
                 </td>
 
+                <!-- Golpes / min -->
                 <td>
                   <input type="number" step="0.01" id="reg-golpes" oninput="onParametrosProduccionChange()" placeholder="1.8" class="sheet-input border-sky-400 text-center" />
                 </td>
 
+                <!-- Cantidad -->
                 <td>
                   <input type="number" id="reg-cantidad" oninput="onCantidadManualChange()" placeholder="AUTO" required class="sheet-input font-extrabold text-teal-900 bg-teal-50/40 text-center" />
                 </td>
 
+                <!-- Peso unitario (g) -->
                 <td>
-                  <input type="number" step="0.01" id="reg-peso-gr" oninput="recalcularKilos()" placeholder="4.5" class="sheet-input border-sky-400 text-center" />
+                  <input type="number" step="0.01" id="reg-peso-gr" oninput="recalcularKilos()" placeholder="35.1" class="sheet-input border-sky-400 text-center" />
                 </td>
 
+                <!-- Kilos totales (kg) -->
                 <td>
                   <input type="number" step="0.01" id="reg-kilos" oninput="recalcularCantidadDesdeKilos()" placeholder="AUTO" class="sheet-input bg-slate-100 text-center" />
                 </td>
 
+                <!-- Conteo -->
                 <td>
                   <select id="reg-conteo" class="sheet-input">
                     <option value="C/F">C/F</option>
@@ -278,18 +296,22 @@
                   </select>
                 </td>
 
+                <!-- Operador 1 -->
                 <td>
                   <select id="reg-operador" required class="sheet-input"></select>
                 </td>
 
+                <!-- Operador 2 -->
                 <td>
                   <select id="reg-operador-2" class="sheet-input text-slate-600"></select>
                 </td>
 
+                <!-- Observaciones -->
                 <td>
                   <input type="text" id="reg-obs" oninput="forzarMayus(this)" placeholder="NOTAS..." class="sheet-input" />
                 </td>
 
+                <!-- Botón Guardar -->
                 <td>
                   <button type="submit" id="btn-submit-reg" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-1.5 px-1 rounded-lg text-[11px] uppercase shadow-sm transition">
                     Guardar
@@ -306,7 +328,6 @@
     <!-- ==================== VISTA 2: MONITOR GERENCIA (PROTEGIDA CON PIN) ==================== -->
     <section id="view-monitor" class="hidden space-y-6">
       
-      <!-- Pantalla de Bloqueo Monitor Gerencia -->
       <div id="monitor-lock" class="max-w-md mx-auto bg-white p-8 rounded-3xl border border-slate-300 shadow-sm text-center space-y-4 mt-8">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-teal-400 flex items-center justify-center text-2xl">📊</div>
         <h2 class="text-xl font-extrabold text-slate-900 uppercase">Acceso Monitor Gerencia</h2>
@@ -317,7 +338,6 @@
         </div>
       </div>
 
-      <!-- Contenido Desbloqueado de Gerencia -->
       <div id="monitor-panel" class="hidden space-y-6">
         <div class="flex justify-end">
           <button onclick="bloquearMonitor()" class="text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-1.5 rounded-xl uppercase">
@@ -387,7 +407,7 @@
           <form onsubmit="crearMaquina(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-slate-50 p-4 rounded-2xl border border-slate-200">
             <div class="md:col-span-3">
               <label class="text-xs font-bold uppercase text-slate-600">Nombre de Máquina *</label>
-              <input type="text" id="new-maq-nombre" oninput="forzarMayus(this)" placeholder="EJ. PARKER / INYECCIÓN 1" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white force-upper font-bold" />
+              <input type="text" id="new-maq-nombre" oninput="forzarMayus(this)" placeholder="EJ. INYECCIÓN 1 / PARKER" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white force-upper font-bold" />
             </div>
 
             <div class="md:col-span-3">
@@ -432,9 +452,19 @@
             <div id="lista-env-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
           </div>
 
+          <!-- Lista Tamaños de Preforma (#35, #33...) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
+            <h3 class="font-extrabold text-sm text-slate-900 uppercase">3. Tamaños Preforma (#35...)</h3>
+            <form onsubmit="crearCatalogoSimple(event, 'prod_tamanos', 'new-tam-nombre')" class="flex gap-2">
+              <input type="text" id="new-tam-nombre" oninput="forzarMayus(this)" placeholder="EJ. #35, #33" required class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold" />
+              <button type="submit" class="bg-teal-600 text-white font-bold px-3 py-2 rounded-xl text-xs uppercase">+ Añadir</button>
+            </form>
+            <div id="lista-tam-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
+          </div>
+
           <!-- Lista Roscas -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
-            <h3 class="font-extrabold text-sm text-slate-900 uppercase">3. Roscas (R15, R38...)</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 uppercase">4. Roscas (R15, R38...)</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_roscas', 'new-rosca-nombre')" class="flex gap-2">
               <input type="text" id="new-rosca-nombre" oninput="forzarMayus(this)" placeholder="EJ. R28, R30" required class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold" />
               <button type="submit" class="bg-teal-600 text-white font-bold px-3 py-2 rounded-xl text-xs uppercase">+ Añadir</button>
@@ -444,7 +474,7 @@
 
           <!-- Lista Materiales -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
-            <h3 class="font-extrabold text-sm text-slate-900 uppercase">4. Materiales</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 uppercase">5. Materiales</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_materiales', 'new-mat-nombre')" class="flex gap-2">
               <input type="text" id="new-mat-nombre" oninput="forzarMayus(this)" placeholder="EJ. POLI, PET..." required class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold" />
               <button type="submit" class="bg-teal-600 text-white font-bold px-3 py-2 rounded-xl text-xs uppercase">+ Añadir</button>
@@ -454,7 +484,7 @@
 
           <!-- Lista Colores -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
-            <h3 class="font-extrabold text-sm text-slate-900 uppercase">5. Colores / Tonos</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 uppercase">6. Colores / Tonos</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_colores', 'new-col-nombre')" class="flex gap-2">
               <input type="text" id="new-col-nombre" oninput="forzarMayus(this)" placeholder="EJ. VERDE LY..." required class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold" />
               <button type="submit" class="bg-teal-600 text-white font-bold px-3 py-2 rounded-xl text-xs uppercase">+ Añadir</button>
@@ -464,7 +494,7 @@
 
           <!-- Lista Operadores -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
-            <h3 class="font-extrabold text-sm text-slate-900 uppercase">6. Operadores(as)</h3>
+            <h3 class="font-extrabold text-sm text-slate-900 uppercase">7. Operadores(as)</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_operadores', 'new-op-nombre')" class="flex gap-2">
               <input type="text" id="new-op-nombre" oninput="forzarMayus(this)" placeholder="EJ. ROSARIO, JOSÉ" required class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold" />
               <button type="submit" class="bg-teal-600 text-white font-bold px-3 py-2 rounded-xl text-xs uppercase">+ Añadir</button>
@@ -472,25 +502,26 @@
             <div id="lista-ops-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
           </div>
 
-          <!-- 7. Seguridad / Cambiar PINs -->
-          <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 shadow-xs space-y-4">
-            <h3 class="font-extrabold text-sm text-teal-400 uppercase">7. Seguridad (Cambiar PINs)</h3>
-            
-            <form onsubmit="cambiarPin(event, 'pin_gerencia', 'new-pin-gerencia')" class="space-y-1.5">
-              <label class="text-[11px] font-bold uppercase text-slate-300">Nuevo PIN Monitor Gerencia</label>
-              <div class="flex gap-2">
-                <input type="password" id="new-pin-gerencia" maxlength="6" placeholder="4-6 dígitos" required class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold tracking-widest" />
-                <button type="submit" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs uppercase">Guardar</button>
-              </div>
-            </form>
+          <!-- 8. Seguridad / Cambiar PINs -->
+          <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 shadow-xs space-y-4 lg:col-span-3">
+            <h3 class="font-extrabold text-sm text-teal-400 uppercase">8. Seguridad (Cambiar PINs de Acceso)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <form onsubmit="cambiarPin(event, 'pin_gerencia', 'new-pin-gerencia')" class="space-y-1.5">
+                <label class="text-[11px] font-bold uppercase text-slate-300">Nuevo PIN Monitor Gerencia</label>
+                <div class="flex gap-2">
+                  <input type="password" id="new-pin-gerencia" maxlength="6" placeholder="4-6 dígitos" required class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold tracking-widest" />
+                  <button type="submit" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-4 py-2 rounded-xl text-xs uppercase">Guardar PIN</button>
+                </div>
+              </form>
 
-            <form onsubmit="cambiarPin(event, 'pin_admin', 'new-pin-admin')" class="space-y-1.5 pt-2 border-t border-slate-800">
-              <label class="text-[11px] font-bold uppercase text-slate-300">Nuevo PIN Administrador</label>
-              <div class="flex gap-2">
-                <input type="password" id="new-pin-admin" maxlength="6" placeholder="4-6 dígitos" required class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold tracking-widest" />
-                <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs uppercase">Guardar</button>
-              </div>
-            </form>
+              <form onsubmit="cambiarPin(event, 'pin_admin', 'new-pin-admin')" class="space-y-1.5">
+                <label class="text-[11px] font-bold uppercase text-slate-300">Nuevo PIN Administrador</label>
+                <div class="flex gap-2">
+                  <input type="password" id="new-pin-admin" maxlength="6" placeholder="4-6 dígitos" required class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold tracking-widest" />
+                  <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs uppercase">Guardar PIN</button>
+                </div>
+              </form>
+            </div>
           </div>
 
         </div>
@@ -555,7 +586,7 @@
     const SUPABASE_KEY = 'sb_publishable_on1rkqvAIhSQonTODdk5fA_qTpEo_8H';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let maquinas = [], operadores = [], roscas = [], materiales = [], colores = [], envases = [], registros = [], incidencias = [];
+    let maquinas = [], operadores = [], roscas = [], materiales = [], colores = [], envases = [], tamanos = [], registros = [], incidencias = [];
     let estadoSeleccionadoTemp = 'activa';
     let imagenBase64Temp = '';
     let cantidadEditadaManualmente = false;
@@ -566,6 +597,21 @@
       const end = el.selectionEnd;
       el.value = el.value.toUpperCase();
       el.setSelectionRange(start, end);
+    }
+
+    // Ordenamiento lógico de máquinas: 1° Inyección (1, 2...), 2° Soplado de Preforma, 3° Soplado Clásico (Akei, Parker...)
+    function ordenarMaquinasLogicamente(lista) {
+      const prioridadTipo = {
+        'Inyección': 1,
+        'Soplado de Preforma': 2,
+        'Soplado Clásico': 3
+      };
+      return [...lista].sort((a, b) => {
+        const pA = prioridadTipo[a.tipo] || 99;
+        const pB = prioridadTipo[b.tipo] || 99;
+        if (pA !== pB) return pA - pB;
+        return a.nombre.localeCompare(b.nombre, 'es', { numeric: true, sensitivity: 'base' });
+      });
     }
 
     async function init() {
@@ -597,6 +643,7 @@
     function verificarSimilitud(campo) {
       const config = {
         envase: { inputId: 'reg-envase', lista: envases },
+        tamano: { inputId: 'reg-tamano', lista: tamanos },
         rosca: { inputId: 'reg-rosca', lista: roscas },
         material: { inputId: 'reg-material', lista: materiales },
         color: { inputId: 'reg-color', lista: colores }
@@ -659,21 +706,23 @@
     }
 
     async function cargarCatalogos() {
-      const [resMaq, resOp, resRos, resMat, resCol, resEnv] = await Promise.all([
-        db.from('prod_maquinas').select('*').eq('activa', true).order('created_at'),
+      const [resMaq, resOp, resRos, resMat, resCol, resEnv, resTam] = await Promise.all([
+        db.from('prod_maquinas').select('*').eq('activa', true),
         db.from('prod_operadores').select('*').eq('activo', true).order('nombre'),
         db.from('prod_roscas').select('*').eq('activa', true).order('nombre'),
         db.from('prod_materiales').select('*').eq('activo', true).order('nombre'),
         db.from('prod_colores').select('*').eq('activo', true).order('nombre'),
-        db.from('prod_envases').select('*').order('nombre')
+        db.from('prod_envases').select('*').order('nombre'),
+        db.from('prod_tamanos').select('*').eq('activa', true).order('nombre')
       ]);
 
-      maquinas = resMaq.data || [];
+      maquinas = ordenarMaquinasLogicamente(resMaq.data || []);
       operadores = resOp.data || [];
       roscas = resRos.data || [];
       materiales = resMat.data || [];
       colores = resCol.data || [];
       envases = resEnv.data || [];
+      tamanos = resTam.data || [];
 
       const hayMaquinas = maquinas.length > 0;
       document.getElementById('empty-maquinas-alert').classList.toggle('hidden', hayMaquinas);
@@ -712,6 +761,7 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_registros' }, () => cargarRegistros())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_maquinas' }, () => cargarCatalogos())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_envases' }, () => cargarCatalogos())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_tamanos' }, () => cargarCatalogos())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_roscas' }, () => cargarCatalogos())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_materiales' }, () => cargarCatalogos())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_colores' }, () => cargarCatalogos())
@@ -728,6 +778,7 @@
       if (valorPrevio && maquinas.some(m => m.id === valorPrevio)) selMaq.value = valorPrevio;
 
       document.getElementById('datalist-envases').innerHTML = envases.map(e => `<option value="${e.nombre.toUpperCase()}">`).join('');
+      document.getElementById('datalist-tamanos').innerHTML = tamanos.map(t => `<option value="${t.nombre.toUpperCase()}">`).join('');
       document.getElementById('datalist-roscas').innerHTML = roscas.map(r => `<option value="${r.nombre.toUpperCase()}">`).join('');
       document.getElementById('datalist-materiales').innerHTML = materiales.map(m => `<option value="${m.nombre.toUpperCase()}">`).join('');
       document.getElementById('datalist-colores').innerHTML = colores.map(c => `<option value="${c.nombre.toUpperCase()}">`).join('');
@@ -757,6 +808,13 @@
       document.getElementById('badge-tipo-maquina').textContent = maq.tipo.toUpperCase();
       document.getElementById('titulo-hoja-maquina').textContent = `📋 HOJA DE PRODUCCIÓN — ${maq.nombre.toUpperCase()}`;
 
+      // Mostrar columna TAMAÑO solo en máquinas de Inyección (#35, #33, etc.)
+      const esInyeccion = maq.tipo === 'Inyección';
+      document.getElementById('th-tamano').classList.toggle('hidden', !esInyeccion);
+      document.getElementById('td-tamano').classList.toggle('hidden', !esInyeccion);
+      document.getElementById('reg-tamano').required = esInyeccion;
+
+      // Mostrar columna CAVIDADES solo en Inyección y Soplado de Preforma
       const usaCav = maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
       document.getElementById('th-cavidades').classList.toggle('hidden', !usaCav);
       document.getElementById('td-cavidades').classList.toggle('hidden', !usaCav);
@@ -843,6 +901,7 @@
 
       cantidadEditadaManualmente = false;
       if (ultimo.envase_nombre) document.getElementById('reg-envase').value = ultimo.envase_nombre.toUpperCase();
+      if (ultimo.tamano_nombre) document.getElementById('reg-tamano').value = ultimo.tamano_nombre.toUpperCase();
       if (ultimo.rosca_nombre) document.getElementById('reg-rosca').value = ultimo.rosca_nombre.toUpperCase();
       if (ultimo.material_nombre) document.getElementById('reg-material').value = ultimo.material_nombre.toUpperCase();
       if (ultimo.color_nombre) document.getElementById('reg-color').value = ultimo.color_nombre.toUpperCase();
@@ -919,9 +978,11 @@
       const editId = document.getElementById('edit-registro-id').value;
       const maqId = document.getElementById('reg-maquina').value;
       const maq = maquinas.find(m => m.id === maqId);
+      const esInyeccion = maq && maq.tipo === 'Inyección';
       const usaCav = maq && maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
 
       const envaseFinal = await asegurarEnCatalogo('prod_envases', envases, document.getElementById('reg-envase').value);
+      const tamanoFinal = esInyeccion ? await asegurarEnCatalogo('prod_tamanos', tamanos, document.getElementById('reg-tamano').value) : null;
       const roscaFinal = await asegurarEnCatalogo('prod_roscas', roscas, document.getElementById('reg-rosca').value);
       const materialFinal = await asegurarEnCatalogo('prod_materiales', materiales, document.getElementById('reg-material').value);
       const colorFinal = await asegurarEnCatalogo('prod_colores', colores, document.getElementById('reg-color').value);
@@ -933,6 +994,7 @@
       const payload = {
         maquina_id: maqId,
         envase_nombre: envaseFinal,
+        tamano_nombre: tamanoFinal,
         rosca_nombre: roscaFinal,
         material_nombre: materialFinal,
         color_nombre: colorFinal,
@@ -971,6 +1033,7 @@
       document.getElementById('reg-maquina').value = r.maquina_id;
 
       document.getElementById('reg-envase').value = (r.envase_nombre || '').toUpperCase();
+      document.getElementById('reg-tamano').value = (r.tamano_nombre || '').toUpperCase();
       document.getElementById('reg-rosca').value = (r.rosca_nombre || '').toUpperCase();
       document.getElementById('reg-material').value = (r.material_nombre || '').toUpperCase();
       document.getElementById('reg-color').value = (r.color_nombre || '').toUpperCase();
@@ -996,6 +1059,7 @@
       cantidadEditadaManualmente = false;
       document.getElementById('edit-registro-id').value = '';
       document.getElementById('reg-envase').value = '';
+      document.getElementById('reg-tamano').value = '';
       document.getElementById('reg-rosca').value = '';
       document.getElementById('reg-material').value = '';
       document.getElementById('reg-color').value = '';
@@ -1020,6 +1084,7 @@
       const tbody = document.getElementById('tabla-registros');
       const maqId = document.getElementById('reg-maquina').value;
       const maqInfo = maquinas.find(m => m.id === maqId);
+      const esInyeccion = maqInfo && maqInfo.tipo === 'Inyección';
       const usaCav = maqInfo && maqInfo.usa_cavidades !== false && maqInfo.tipo !== 'Soplado Clásico';
 
       const hoyStr = new Date().toLocaleDateString('es-MX');
@@ -1031,7 +1096,9 @@
         .reverse();
 
       if (registrosMaquina.length === 0) {
-        const cols = usaCav ? 16 : 15;
+        let cols = 15;
+        if (esInyeccion) cols++;
+        if (usaCav) cols++;
         tbody.innerHTML = `<tr><td colspan="${cols}" class="p-4 text-center text-slate-400 font-semibold uppercase">Aún no hay renglones anotados en esta hoja. Llena el renglón amarillo de abajo.</td></tr>`;
         document.getElementById('contador-hoy').textContent = `0 renglones hoy`;
         return;
@@ -1040,6 +1107,10 @@
       tbody.innerHTML = registrosMaquina.map(r => {
         const creado = new Date(r.created_at);
         if (creado.toLocaleDateString('es-MX') === hoyStr) countHoy++;
+
+        const tamCell = esInyeccion
+          ? `<td class="font-extrabold text-center text-slate-800">${(r.tamano_nombre || '-').toUpperCase()}</td>`
+          : '';
 
         let cavCell = '';
         if (usaCav) {
@@ -1058,6 +1129,7 @@
               <div class="text-[10px] text-slate-500">${creado.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</div>
             </td>
             <td class="font-extrabold text-slate-900 truncate" title="${(r.envase_nombre || '-').toUpperCase()}">${(r.envase_nombre || '-').toUpperCase()}</td>
+            ${tamCell}
             <td><span class="bg-teal-100 text-teal-900 px-1 py-0.5 rounded font-extrabold">${(r.rosca_nombre || '-').toUpperCase()}</span></td>
             <td class="font-semibold truncate">${(r.material_nombre || '-').toUpperCase()}</td>
             <td class="font-bold truncate">${(r.color_nombre || '-').toUpperCase()}</td>
@@ -1188,7 +1260,6 @@
       });
     }
 
-    // Seguridad por PIN para Monitor Gerencia y Administrador
     function desbloquearMonitor() {
       const pin = document.getElementById('monitor-pin-input').value;
       if (pin === pinsConfig.pin_gerencia) {
@@ -1233,7 +1304,6 @@
       document.getElementById('admin-cav-box').classList.toggle('hidden', tipo === 'Soplado Clásico');
     }
 
-    // Renderizar listas con Editar y Borrar en Configuración
     function renderListaEditable(contenedorId, arreglo, tabla, usaSoftDelete) {
       const cont = document.getElementById(contenedorId);
       if (!arreglo.length) {
@@ -1288,6 +1358,7 @@
       `).join('');
 
       renderListaEditable('lista-env-items', envases, 'prod_envases', false);
+      renderListaEditable('lista-tam-items', tamanos, 'prod_tamanos', true);
       renderListaEditable('lista-roscas-items', roscas, 'prod_roscas', true);
       renderListaEditable('lista-mat-items', materiales, 'prod_materiales', true);
       renderListaEditable('lista-col-items', colores, 'prod_colores', true);
