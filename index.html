@@ -131,9 +131,11 @@
               <select id="reg-maquina" onchange="onMaquinaChange()" class="w-full rounded-xl border-2 border-slate-300 focus:border-teal-600 p-2.5 text-lg font-extrabold text-slate-900 bg-white cursor-pointer shadow-xs">
               </select>
 
-              <div class="flex items-center justify-between bg-white px-3.5 py-2 rounded-xl border border-slate-200">
-                <div id="estado-actual-badge" class="font-bold text-xs md:text-sm text-emerald-700">🟢 Trabajando normal</div>
-                <button type="button" onclick="abrirModalEstadoActual()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-1 rounded-lg">
+              <div class="flex items-center justify-between bg-white px-3.5 py-2 rounded-xl border border-slate-200 gap-2">
+                <div id="estado-actual-badge" onclick="onEstadoBadgeClick()" class="font-bold text-xs md:text-sm text-emerald-700">
+                  🟢 Trabajando normal
+                </div>
+                <button type="button" onclick="abrirModalEstadoActual()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-1 rounded-lg shrink-0">
                   Reportar Falla / Paro
                 </button>
               </div>
@@ -227,32 +229,26 @@
                   NUEVO ➔
                 </td>
 
-                <!-- Producto / Envase -->
                 <td>
                   <input type="text" id="reg-envase" list="datalist-envases" oninput="forzarMayus(this); verificarSimilitud('envase')" placeholder="PREFORMA" required class="sheet-input border-teal-500" autocomplete="off" />
                 </td>
 
-                <!-- Tamaño (Solo Inyección, ej. #35, #33) -->
                 <td id="td-tamano">
                   <input type="text" id="reg-tamano" list="datalist-tamanos" oninput="forzarMayus(this); verificarSimilitud('tamano')" placeholder="#35" class="sheet-input text-center border-teal-400" autocomplete="off" />
                 </td>
 
-                <!-- Rosca -->
                 <td>
                   <input type="text" id="reg-rosca" list="datalist-roscas" oninput="forzarMayus(this); verificarSimilitud('rosca')" placeholder="R38" required class="sheet-input" autocomplete="off" />
                 </td>
 
-                <!-- Material -->
                 <td>
                   <input type="text" id="reg-material" list="datalist-materiales" oninput="forzarMayus(this); verificarSimilitud('material')" placeholder="PET" required class="sheet-input" autocomplete="off" />
                 </td>
 
-                <!-- Color / Tono -->
                 <td>
                   <input type="text" id="reg-color" list="datalist-colores" oninput="forzarMayus(this); verificarSimilitud('color')" placeholder="ÁMBAR" required class="sheet-input" autocomplete="off" />
                 </td>
 
-                <!-- Turno (Horario) -->
                 <td>
                   <select id="reg-turno" onchange="onParametrosProduccionChange()" required class="sheet-input">
                     <option value="1°">1° (8-3)</option>
@@ -261,33 +257,27 @@
                   </select>
                 </td>
 
-                <!-- Cavidades Trabajando -->
                 <td id="td-cavidades">
                   <select id="reg-cavidades" onchange="onParametrosProduccionChange()" class="sheet-input font-extrabold">
                   </select>
                 </td>
 
-                <!-- Golpes / min -->
                 <td>
                   <input type="number" step="0.01" id="reg-golpes" oninput="onParametrosProduccionChange()" placeholder="1.8" class="sheet-input border-sky-400 text-center" />
                 </td>
 
-                <!-- Cantidad -->
                 <td>
                   <input type="number" id="reg-cantidad" oninput="onCantidadManualChange()" placeholder="AUTO" required class="sheet-input font-extrabold text-teal-900 bg-teal-50/40 text-center" />
                 </td>
 
-                <!-- Peso unitario (g) -->
                 <td>
                   <input type="number" step="0.01" id="reg-peso-gr" oninput="recalcularKilos()" placeholder="35.1" class="sheet-input border-sky-400 text-center" />
                 </td>
 
-                <!-- Kilos totales (kg) -->
                 <td>
                   <input type="number" step="0.01" id="reg-kilos" oninput="recalcularCantidadDesdeKilos()" placeholder="AUTO" class="sheet-input bg-slate-100 text-center" />
                 </td>
 
-                <!-- Conteo -->
                 <td>
                   <select id="reg-conteo" class="sheet-input">
                     <option value="C/F">C/F</option>
@@ -296,22 +286,18 @@
                   </select>
                 </td>
 
-                <!-- Operador 1 -->
                 <td>
                   <select id="reg-operador" required class="sheet-input"></select>
                 </td>
 
-                <!-- Operador 2 -->
                 <td>
                   <select id="reg-operador-2" class="sheet-input text-slate-600"></select>
                 </td>
 
-                <!-- Observaciones (Al darle click abre cuadro flotante amplio) -->
                 <td>
                   <input type="text" id="reg-obs" onclick="abrirModalEditorNota()" oninput="forzarMayus(this)" placeholder="NOTAS..." class="sheet-input cursor-pointer" />
                 </td>
 
-                <!-- Botón Guardar -->
                 <td>
                   <button type="submit" id="btn-submit-reg" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-1.5 px-1 rounded-lg text-[11px] uppercase shadow-sm transition">
                     Guardar
@@ -524,7 +510,39 @@
     </section>
   </main>
 
-  <!-- Modal Ver Observación Completa (Al dar clic en la columna OBSERV. de cualquier renglón) -->
+  <!-- Modal Ver y Editar Falla Activa (Al darle clic a "CON FALLA MENOR" o "MÁQUINA PARADA") -->
+  <div id="modal-detalle-falla" onclick="if(event.target===this) cerrarModalDetalleFalla()" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-amber-400">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700" id="falla-detalle-tipo">⚠️ REPORTE DE FALLA ACTIVA</span>
+          <h3 class="text-lg font-extrabold text-slate-900 uppercase mt-0.5" id="falla-detalle-maquina">INYECCIÓN 2</h3>
+          <p class="text-xs text-slate-500 font-semibold uppercase" id="falla-detalle-fecha"></p>
+        </div>
+        <button type="button" onclick="cerrarModalDetalleFalla()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Descripción de la falla (puedes editar el texto):</label>
+        <textarea id="falla-detalle-texto" rows="3" oninput="forzarMayus(this)" class="w-full border-2 border-amber-300 focus:border-teal-600 rounded-2xl p-3.5 text-sm font-bold text-slate-900 force-upper bg-amber-50/40 focus:bg-white focus:outline-none"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="marcarFallaActualResuelta()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs uppercase">
+          🟢 Marcar Resuelta
+        </button>
+
+        <div class="flex gap-2">
+          <button type="button" onclick="cerrarModalDetalleFalla()" class="px-3.5 py-2.5 text-xs font-bold text-slate-500 uppercase">Cerrar</button>
+          <button type="button" onclick="guardarEdicionFallaActiva()" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs uppercase">
+            💾 Guardar Cambio
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ver Observación Completa -->
   <div id="modal-ver-obs" onclick="if(event.target===this) cerrarModalVerObs()" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-slate-300">
       <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
@@ -547,7 +565,7 @@
     </div>
   </div>
 
-  <!-- Modal Escribir Observación Amplia (Al dar clic en el campo NOTAS... del renglón nuevo) -->
+  <!-- Modal Escribir Observación Amplia -->
   <div id="modal-editar-obs" onclick="if(event.target===this) cerrarModalEditorNota()" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-teal-500">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -630,12 +648,74 @@
     let imagenBase64Temp = '';
     let cantidadEditadaManualmente = false;
     let pinsConfig = { pin_admin: '1234', pin_gerencia: '1234' };
+    let incidenciaActivaEditandoId = null;
 
     function forzarMayus(el) {
       const start = el.selectionStart;
       const end = el.selectionEnd;
       el.value = el.value.toUpperCase();
       el.setSelectionRange(start, end);
+    }
+
+    // Al darle clic a "CON FALLA MENOR" o "MÁQUINA PARADA", muestra la falla y permite editarla
+    function onEstadoBadgeClick() {
+      const maqId = document.getElementById('reg-maquina').value;
+      const maq = maquinas.find(m => m.id === maqId);
+      if (!maq || maq.estado_actual === 'activa') return;
+
+      // Buscar la incidencia abierta más reciente de esta máquina
+      const incActiva = incidencias.find(i => i.maquina_id === maqId && !i.resuelto)
+                     || incidencias.find(i => i.maquina_id === maqId);
+
+      incidenciaActivaEditandoId = incActiva ? incActiva.id : null;
+      document.getElementById('falla-detalle-tipo').textContent = maq.estado_actual === 'parada' ? '🔴 MÁQUINA PARADA' : '🟡 FALLA MENOR REPORTADA';
+      document.getElementById('falla-detalle-maquina').textContent = maq.nombre.toUpperCase();
+      document.getElementById('falla-detalle-fecha').textContent = incActiva
+        ? `REPORTADO EL ${new Date(incActiva.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).toUpperCase()}`
+        : 'SIN DETALLE REGISTRADO';
+
+      // Limpiar prefijo [FALLA] o [PARO] para que editen limpio el texto
+      const textoLimpio = incActiva ? incActiva.motivo.replace(/^\[(FALLA|PARO)\]\s*/i, '').toUpperCase() : '';
+      document.getElementById('falla-detalle-texto').value = textoLimpio;
+
+      document.getElementById('modal-detalle-falla').classList.remove('hidden');
+      document.getElementById('modal-detalle-falla').classList.add('flex');
+    }
+
+    function cerrarModalDetalleFalla() {
+      document.getElementById('modal-detalle-falla').classList.add('hidden');
+      document.getElementById('modal-detalle-falla').classList.remove('flex');
+      incidenciaActivaEditandoId = null;
+    }
+
+    async function guardarEdicionFallaActiva() {
+      const maqId = document.getElementById('reg-maquina').value;
+      const maq = maquinas.find(m => m.id === maqId);
+      const nuevoTexto = document.getElementById('falla-detalle-texto').value.trim().toUpperCase();
+      if (!nuevoTexto) { alert('ESCRIBE LA DESCRIPCIÓN DE LA FALLA.'); return; }
+
+      const prefijo = (maq && maq.estado_actual === 'parada') ? '[PARO]' : '[FALLA]';
+      const motivoFinal = `${prefijo} ${nuevoTexto}`;
+
+      if (incidenciaActivaEditandoId) {
+        await db.from('prod_incidencias').update({ motivo: motivoFinal }).eq('id', incidenciaActivaEditandoId);
+      } else {
+        await db.from('prod_incidencias').insert([{ maquina_id: maqId, motivo: motivoFinal }]);
+      }
+
+      cerrarModalDetalleFalla();
+      await cargarIncidencias();
+    }
+
+    async function marcarFallaActualResuelta() {
+      const maqId = document.getElementById('reg-maquina').value;
+      await db.from('prod_maquinas').update({ estado_actual: 'activa' }).eq('id', maqId);
+      if (incidenciaActivaEditandoId) {
+        await db.from('prod_incidencias').update({ resuelto: true, fecha_fin: new Date().toISOString() }).eq('id', incidenciaActivaEditandoId);
+      }
+      cerrarModalDetalleFalla();
+      await cargarCatalogos();
+      await cargarIncidencias();
     }
 
     // Funciones para los cuadros flotantes de Observaciones
@@ -907,13 +987,13 @@
       const badgeEstado = document.getElementById('estado-actual-badge');
       if (maq.estado_actual === 'activa') {
         badgeEstado.className = 'font-bold text-xs md:text-sm text-emerald-700 uppercase';
-        badgeEstado.textContent = '🟢 Trabajando normal';
+        badgeEstado.innerHTML = '🟢 Trabajando normal';
       } else if (maq.estado_actual === 'falla_menor') {
-        badgeEstado.className = 'font-bold text-xs md:text-sm text-amber-700 uppercase';
-        badgeEstado.textContent = '🟡 Con falla menor';
+        badgeEstado.className = 'font-bold text-xs md:text-sm text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-lg uppercase cursor-pointer transition';
+        badgeEstado.innerHTML = '🟡 Con falla menor <span class="underline ml-1 text-[11px]">(VER / EDITAR)</span>';
       } else {
-        badgeEstado.className = 'font-bold text-xs md:text-sm text-rose-700 uppercase';
-        badgeEstado.textContent = '🔴 Máquina parada';
+        badgeEstado.className = 'font-bold text-xs md:text-sm text-rose-800 bg-rose-100 hover:bg-rose-200 px-3 py-1 rounded-lg uppercase cursor-pointer transition';
+        badgeEstado.innerHTML = '🔴 Máquina parada <span class="underline ml-1 text-[11px]">(VER / EDITAR)</span>';
       }
 
       const imgPreview = document.getElementById('maquina-imagen-preview');
