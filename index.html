@@ -306,9 +306,9 @@
                   <select id="reg-operador-2" class="sheet-input text-slate-600"></select>
                 </td>
 
-                <!-- Observaciones -->
+                <!-- Observaciones (Al darle click abre cuadro flotante amplio) -->
                 <td>
-                  <input type="text" id="reg-obs" oninput="forzarMayus(this)" placeholder="NOTAS..." class="sheet-input" />
+                  <input type="text" id="reg-obs" onclick="abrirModalEditorNota()" oninput="forzarMayus(this)" placeholder="NOTAS..." class="sheet-input cursor-pointer" />
                 </td>
 
                 <!-- Botón Guardar -->
@@ -442,7 +442,6 @@
         <!-- 2. Catálogos en Forma de Lista con Editar y Borrar -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           
-          <!-- Lista Envases / Productos -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
             <h3 class="font-extrabold text-sm text-slate-900 uppercase">2. Productos / Envases</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_envases', 'new-env-nombre')" class="flex gap-2">
@@ -452,7 +451,6 @@
             <div id="lista-env-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
           </div>
 
-          <!-- Lista Tamaños de Preforma (#35, #33...) -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
             <h3 class="font-extrabold text-sm text-slate-900 uppercase">3. Tamaños Preforma (#35...)</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_tamanos', 'new-tam-nombre')" class="flex gap-2">
@@ -462,7 +460,6 @@
             <div id="lista-tam-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
           </div>
 
-          <!-- Lista Roscas -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
             <h3 class="font-extrabold text-sm text-slate-900 uppercase">4. Roscas (R15, R38...)</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_roscas', 'new-rosca-nombre')" class="flex gap-2">
@@ -472,7 +469,6 @@
             <div id="lista-roscas-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
           </div>
 
-          <!-- Lista Materiales -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
             <h3 class="font-extrabold text-sm text-slate-900 uppercase">5. Materiales</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_materiales', 'new-mat-nombre')" class="flex gap-2">
@@ -482,7 +478,6 @@
             <div id="lista-mat-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
           </div>
 
-          <!-- Lista Colores -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
             <h3 class="font-extrabold text-sm text-slate-900 uppercase">6. Colores / Tonos</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_colores', 'new-col-nombre')" class="flex gap-2">
@@ -492,7 +487,6 @@
             <div id="lista-col-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
           </div>
 
-          <!-- Lista Operadores -->
           <div class="bg-white p-5 rounded-2xl border border-slate-300 shadow-xs space-y-3 flex flex-col">
             <h3 class="font-extrabold text-sm text-slate-900 uppercase">7. Operadores(as)</h3>
             <form onsubmit="crearCatalogoSimple(event, 'prod_operadores', 'new-op-nombre')" class="flex gap-2">
@@ -529,6 +523,51 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal Ver Observación Completa (Al dar clic en la columna OBSERV. de cualquier renglón) -->
+  <div id="modal-ver-obs" onclick="if(event.target===this) cerrarModalVerObs()" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-slate-300">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Detalle de Observación</span>
+          <h3 class="text-base font-extrabold text-slate-900 uppercase mt-0.5" id="ver-obs-titulo">INYECCIÓN 2 • PREFORMA</h3>
+          <p class="text-xs text-slate-500 font-semibold uppercase" id="ver-obs-subtitulo"></p>
+        </div>
+        <button type="button" onclick="cerrarModalVerObs()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">✕</button>
+      </div>
+
+      <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 text-base font-bold text-slate-900 uppercase leading-relaxed whitespace-pre-wrap break-words min-h-[90px]" id="ver-obs-contenido">
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="cerrarModalVerObs()" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs uppercase">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Escribir Observación Amplia (Al dar clic en el campo NOTAS... del renglón nuevo) -->
+  <div id="modal-editar-obs" onclick="if(event.target===this) cerrarModalEditorNota()" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-teal-500">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Observaciones del Turno</span>
+          <h3 class="text-base font-extrabold text-slate-900 uppercase">Escribir Nota Completa</h3>
+        </div>
+        <button type="button" onclick="cerrarModalEditorNota()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">✕</button>
+      </div>
+
+      <textarea id="modal-obs-textarea" rows="4" oninput="forzarMayus(this)" placeholder="ESCRIBE AQUÍ SI SE ATORÓ LA MÁQUINA, SI SE CANCELÓ UNA CAVIDAD, SI SALIÓ FRASCO FRÍO, ETC..." class="w-full border-2 border-slate-300 focus:border-teal-600 rounded-2xl p-3.5 text-sm font-bold text-slate-900 force-upper bg-slate-50/50 focus:bg-white focus:outline-none"></textarea>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="cerrarModalEditorNota()" class="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Cancelar</button>
+        <button type="button" onclick="guardarNotaDesdeModal()" class="bg-teal-600 hover:bg-teal-700 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs uppercase">
+          ✅ Listo
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Alerta de Meta / Rendimiento -->
   <div id="modal-alerta-meta" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4">
@@ -599,7 +638,49 @@
       el.setSelectionRange(start, end);
     }
 
-    // Ordenamiento lógico de máquinas: 1° Inyección (1, 2...), 2° Soplado de Preforma, 3° Soplado Clásico (Akei, Parker...)
+    // Funciones para los cuadros flotantes de Observaciones
+    function abrirModalVerObs(id) {
+      const r = registros.find(x => x.id === id);
+      if (!r || !r.observaciones) return;
+
+      const maqNombre = r.prod_maquinas?.nombre || 'MÁQUINA';
+      const fecha = new Date(r.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+      const op1 = obtenerNombreOperador(r.operador_id);
+      const op2 = r.operador_2_id ? ` + ${obtenerNombreOperador(r.operador_2_id)}` : '';
+
+      document.getElementById('ver-obs-titulo').textContent = `${maqNombre.toUpperCase()} • ${(r.envase_nombre || '').toUpperCase()}`;
+      document.getElementById('ver-obs-subtitulo').textContent = `${fecha.toUpperCase()} • TURNO ${r.turno} • OP: ${op1}${op2}`;
+      document.getElementById('ver-obs-contenido').textContent = r.observaciones.toUpperCase();
+
+      document.getElementById('modal-ver-obs').classList.remove('hidden');
+      document.getElementById('modal-ver-obs').classList.add('flex');
+    }
+
+    function cerrarModalVerObs() {
+      document.getElementById('modal-ver-obs').classList.add('hidden');
+      document.getElementById('modal-ver-obs').classList.remove('flex');
+    }
+
+    function abrirModalEditorNota() {
+      const actual = document.getElementById('reg-obs').value;
+      const textarea = document.getElementById('modal-obs-textarea');
+      textarea.value = actual.toUpperCase();
+      document.getElementById('modal-editar-obs').classList.remove('hidden');
+      document.getElementById('modal-editar-obs').classList.add('flex');
+      setTimeout(() => textarea.focus(), 50);
+    }
+
+    function cerrarModalEditorNota() {
+      document.getElementById('modal-editar-obs').classList.add('hidden');
+      document.getElementById('modal-editar-obs').classList.remove('flex');
+    }
+
+    function guardarNotaDesdeModal() {
+      const texto = document.getElementById('modal-obs-textarea').value.trim().toUpperCase();
+      document.getElementById('reg-obs').value = texto;
+      cerrarModalEditorNota();
+    }
+
     function ordenarMaquinasLogicamente(lista) {
       const prioridadTipo = {
         'Inyección': 1,
@@ -808,13 +889,11 @@
       document.getElementById('badge-tipo-maquina').textContent = maq.tipo.toUpperCase();
       document.getElementById('titulo-hoja-maquina').textContent = `📋 HOJA DE PRODUCCIÓN — ${maq.nombre.toUpperCase()}`;
 
-      // Mostrar columna TAMAÑO solo en máquinas de Inyección (#35, #33, etc.)
       const esInyeccion = maq.tipo === 'Inyección';
       document.getElementById('th-tamano').classList.toggle('hidden', !esInyeccion);
       document.getElementById('td-tamano').classList.toggle('hidden', !esInyeccion);
       document.getElementById('reg-tamano').required = esInyeccion;
 
-      // Mostrar columna CAVIDADES solo en Inyección y Soplado de Preforma
       const usaCav = maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
       document.getElementById('th-cavidades').classList.toggle('hidden', !usaCav);
       document.getElementById('td-cavidades').classList.toggle('hidden', !usaCav);
@@ -1122,6 +1201,11 @@
         const op1 = obtenerNombreOperador(r.operador_id) || '-';
         const op2 = r.operador_2_id ? obtenerNombreOperador(r.operador_2_id) : '<span class="text-slate-300">—</span>';
 
+        const tieneObs = r.observaciones && r.observaciones.trim().length > 0;
+        const obsCell = tieneObs
+          ? `<td onclick="abrirModalVerObs('${r.id}')" title="Clic para leer completo" class="text-slate-800 hover:bg-amber-100 cursor-pointer truncate font-bold underline decoration-dotted decoration-teal-600">${r.observaciones.toUpperCase()}</td>`
+          : `<td class="text-slate-400 font-medium">—</td>`;
+
         return `
           <tr class="paper-row uppercase text-slate-800">
             <td class="whitespace-nowrap">
@@ -1142,7 +1226,7 @@
             <td class="font-bold text-center">${(r.conteo_tipo || '-').toUpperCase()}</td>
             <td class="font-bold truncate">${op1}</td>
             <td class="font-bold truncate">${op2}</td>
-            <td class="text-slate-600 truncate font-medium" title="${(r.observaciones || '-').toUpperCase()}">${(r.observaciones || '-').toUpperCase()}</td>
+            ${obsCell}
             <td class="text-center">
               <button type="button" onclick="editarRegistro('${r.id}')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2 py-1 rounded text-[10px] uppercase">
                 Editar
