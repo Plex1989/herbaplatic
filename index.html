@@ -450,7 +450,6 @@
             <div id="monitor-envase-totales" class="flex gap-4"></div>
           </div>
 
-          <!-- Contenedor de Bloques por Lote / Corrida -->
           <div id="contenedor-lotes-envase" class="space-y-5"></div>
         </div>
 
@@ -730,7 +729,7 @@
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-amber-400">
       <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700" id="falla-detalle-tipo">⚠️ REPORTE DE FALLA ACTIVA</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700" id="falla-detalle-tipo">🟡 FALLA MENOR (MÁQUINA TRABAJANDO)</span>
           <h3 class="text-lg font-extrabold text-slate-900 uppercase mt-0.5" id="falla-detalle-maquina">MÁQUINA</h3>
           <p class="text-xs text-slate-500 font-semibold uppercase" id="falla-detalle-fecha"></p>
         </div>
@@ -809,9 +808,9 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-extrabold text-slate-900 uppercase" id="modal-maq-titulo">Estado de Máquina</h3>
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="seleccionarEstadoModal('activa')" class="p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs uppercase">🟢 Trabajando</button>
-        <button type="button" onclick="seleccionarEstadoModal('falla_menor')" class="p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-800 font-bold text-xs uppercase">🟡 Falla Menor</button>
-        <button type="button" onclick="seleccionarEstadoModal('parada')" class="p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-xs uppercase">🔴 Parada</button>
+        <button type="button" onclick="seleccionarEstadoModal('activa')" class="p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs uppercase">🟢 Trabajando Normal</button>
+        <button type="button" onclick="seleccionarEstadoModal('falla_menor')" class="p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-800 font-bold text-xs uppercase">🟡 Falla Menor (Trabajando)</button>
+        <button type="button" onclick="seleccionarEstadoModal('parada')" class="p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-xs uppercase">🔴 Parada (Detenida)</button>
       </div>
       <div id="modal-motivo-box" class="hidden">
         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Motivo de la falla o paro *</label>
@@ -1230,6 +1229,7 @@
       const registrosJornada = registros.filter(r => obtenerFechaJornada(r.created_at) === fechaSel);
       const horaActual = new Date().getHours();
 
+      // 1. Botones de máquinas a la izquierda (distinguiendo claramente Falla Menor trabajando vs Parada)
       const colBotones = document.getElementById('monitor-botones-maquinas');
       colBotones.innerHTML = maquinas.map(m => {
         const esActivaBtn = m.id === monitorMaquinaSeleccionadaId;
@@ -1238,9 +1238,16 @@
 
         let indicadorDot = '🟢';
         let textoEstadoMini = filasMaq.length > 0 ? `${filasMaq.length} TURNO(S) REGISTRADO(S)` : 'SIN CAPTURA AÚN';
-        if (incActiva || m.estado_actual !== 'activa') {
-          indicadorDot = m.estado_actual === 'parada' ? '🔴' : '🟡';
-          textoEstadoMini = m.estado_actual === 'parada' ? 'MÁQUINA PARADA' : 'FALLA REPORTADA';
+        let colorEstadoMini = esActivaBtn ? 'text-slate-300' : 'text-slate-500';
+
+        if (m.estado_actual === 'parada' || (incActiva && incActiva.motivo.startsWith('[PARO]'))) {
+          indicadorDot = '🔴';
+          textoEstadoMini = 'PARADA / DETENIDA';
+          colorEstadoMini = esActivaBtn ? 'text-rose-300' : 'text-rose-700';
+        } else if (m.estado_actual === 'falla_menor' || incActiva) {
+          indicadorDot = '🟡';
+          textoEstadoMini = 'TRABAJANDO (FALLA MENOR)';
+          colorEstadoMini = esActivaBtn ? 'text-amber-300' : 'text-amber-700';
         }
 
         const claseTarjeta = esActivaBtn
@@ -1257,7 +1264,7 @@
               <div class="min-w-0">
                 <div class="text-[10px] font-extrabold uppercase ${esActivaBtn ? 'text-teal-300' : 'text-teal-700'}">${m.tipo}</div>
                 <div class="font-extrabold text-sm md:text-base uppercase truncate">${m.nombre}</div>
-                <div class="text-[11px] font-bold uppercase mt-0.5 ${esActivaBtn ? 'text-slate-300' : 'text-slate-500'}">${indicadorDot} ${textoEstadoMini}</div>
+                <div class="text-[11px] font-bold uppercase mt-0.5 ${colorEstadoMini}">${indicadorDot} ${textoEstadoMini}</div>
               </div>
             </div>
             <span class="text-lg font-extrabold ${esActivaBtn ? 'text-teal-400' : 'text-slate-400'}">➔</span>
@@ -1265,6 +1272,7 @@
         `;
       }).join('');
 
+      // 2. Panel grande a la derecha
       const maqSel = maquinas.find(m => m.id === monitorMaquinaSeleccionadaId);
       const panelDetalle = document.getElementById('monitor-detalle-maquina');
       if (!maqSel) return;
@@ -1277,21 +1285,30 @@
       const incActiva = incidencias.find(i => i.maquina_id === maqSel.id && !i.resuelto);
 
       let bannerEstado = '';
-      if (incActiva) {
+      const esParada = maqSel.estado_actual === 'parada' || (incActiva && incActiva.motivo.startsWith('[PARO]'));
+
+      if (esParada) {
+        const descParo = incActiva ? incActiva.motivo.replace(/^\[(FALLA|PARO)\]\s*/i, '') : 'EQUIPO DETENIDO';
         bannerEstado = `
-          <div class="bg-rose-50 border-2 border-rose-300 text-rose-950 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-rose-50 border-2 border-rose-400 text-rose-950 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="text-[11px] font-extrabold uppercase text-rose-700">⚠️ FALLA / PARO REPORTADO EN ESTA MÁQUINA</div>
-              <div class="text-sm md:text-base font-extrabold uppercase mt-0.5">${incActiva.motivo.replace(/^\[(FALLA|PARO)\]\s*/i, '')}</div>
+              <div class="text-[11px] font-extrabold uppercase text-rose-700">🔴 MÁQUINA PARADA / DETENIDA (NO ESTÁ PRODUCIENDO)</div>
+              <div class="text-sm md:text-base font-extrabold uppercase mt-0.5">${descParo}</div>
             </div>
-            <button onclick="resolverIncidenciaDesdeMonitor('${incActiva.id}', '${maqSel.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs uppercase shadow-xs">
-              🟢 Marcar Resuelta
-            </button>
+            ${incActiva ? `<button onclick="resolverIncidenciaDesdeMonitor('${incActiva.id}', '${maqSel.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs uppercase shadow-xs">🟢 Marcar Resuelta</button>` : ''}
           </div>`;
-      } else if (maqSel.estado_actual !== 'activa') {
+      } else if (incActiva || maqSel.estado_actual === 'falla_menor') {
+        const descFalla = incActiva ? incActiva.motivo.replace(/^\[(FALLA|PARO)\]\s*/i, '') : 'OBSERVACIÓN MENOR ACTIVA';
         bannerEstado = `
-          <div class="bg-amber-50 border-2 border-amber-300 text-amber-950 p-4 rounded-2xl text-sm font-extrabold uppercase">
-            🟡 EQUIPO REPORTADO CON FALLA MENOR / DETENIDO
+          <div class="bg-amber-50 border-2 border-amber-400 text-amber-950 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">🟢 MÁQUINA FUNCIONANDO</span>
+                <span class="text-[11px] font-extrabold uppercase text-amber-800">🟡 FALLA MENOR REPORTADA</span>
+              </div>
+              <div class="text-sm md:text-base font-extrabold uppercase mt-1">${descFalla}</div>
+            </div>
+            ${incActiva ? `<button onclick="resolverIncidenciaDesdeMonitor('${incActiva.id}', '${maqSel.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs uppercase shadow-xs">🟢 Marcar Resuelta</button>` : ''}
           </div>`;
       } else {
         bannerEstado = `
@@ -1301,7 +1318,7 @@
       }
 
       const tieneTurnoNoche = filasMaqSel.some(f => normalizarTurno(f.turno) === '3°');
-      const alertaOmision = (esHoy && horaActual >= 8 && maqSel.estado_actual === 'activa' && !tieneTurnoNoche)
+      const alertaOmision = (esHoy && horaActual >= 8 && maqSel.estado_actual !== 'parada' && !tieneTurnoNoche)
         ? `<div class="bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold px-4 py-2.5 rounded-2xl uppercase">
              ⏳ AVISO: EL TURNO NOCTURNO (3°) AÚN NO HA LLENADO SU HOJA DE PRODUCCIÓN
            </div>`
@@ -1477,12 +1494,10 @@
       }).join('');
     }
 
-    // ==================== BUSCADOR ESPECÍFICO DE ENVASE/TAPA SEPARADO POR LOTES / CORRIDAS ====================
     function renderMonitorPorEnvase() {
       const q = document.getElementById('monitor-buscar-envase-input').value.trim().toUpperCase();
       const palabras = q.split(/\s+/).filter(Boolean);
 
-      // Filtra coincidiendo todas las palabras escritas (ej. "TAPA LISA ROJA" busca en producto + color + rosca + material + tamaño)
       const filtrados = palabras.length > 0
         ? registros.filter(r => {
             const textoCompleto = `${r.envase_nombre || ''} ${r.tamano_nombre || ''} ${r.rosca_nombre || ''} ${r.material_nombre || ''} ${r.color_nombre || ''}`.toUpperCase();
@@ -1490,7 +1505,6 @@
           })
         : registros.slice(0, 60);
 
-      // Ordenar cronológicamente del más reciente al más antiguo
       const ordenados = [...filtrados].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
       const totPz = ordenados.reduce((s, r) => s + (parseInt(r.piezas_calculadas) || 0), 0);
@@ -1509,7 +1523,6 @@
         return;
       }
 
-      // Agrupar en Bloques / Corridas (si hay más de 48 horas de diferencia entre producciones, inicia un nuevo bloque separado)
       const lotes = [];
       let loteActual = [ordenados[0]];
 
@@ -1635,7 +1648,9 @@
 
       const incActiva = incidencias.find(i => i.maquina_id === maqId && !i.resuelto) || incidencias.find(i => i.maquina_id === maqId);
       incidenciaActivaEditandoId = incActiva ? incActiva.id : null;
-      document.getElementById('falla-detalle-tipo').textContent = maq.estado_actual === 'parada' ? '🔴 MÁQUINA PARADA' : '🟡 FALLA MENOR REPORTADA';
+      document.getElementById('falla-detalle-tipo').textContent = maq.estado_actual === 'parada'
+        ? '🔴 MÁQUINA PARADA / DETENIDA'
+        : '🟡 FALLA MENOR (MÁQUINA TRABAJANDO)';
       document.getElementById('falla-detalle-maquina').textContent = maq.nombre.toUpperCase();
       document.getElementById('falla-detalle-fecha').textContent = incActiva
         ? `REPORTADO EL ${new Date(incActiva.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).toUpperCase()}`
@@ -1933,8 +1948,8 @@
         badgeEstado.className = 'font-bold text-xs md:text-sm text-emerald-700 uppercase';
         badgeEstado.innerHTML = '🟢 Trabajando normal';
       } else if (maq.estado_actual === 'falla_menor') {
-        badgeEstado.className = 'font-bold text-xs md:text-sm text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-lg uppercase cursor-pointer transition';
-        badgeEstado.innerHTML = '🟡 Con falla menor <span class="underline ml-1 text-[11px]">(VER / EDITAR)</span>';
+        badgeEstado.className = 'font-bold text-xs md:text-sm text-amber-900 bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-lg uppercase cursor-pointer transition';
+        badgeEstado.innerHTML = '🟡 Trabajando (Falla menor) <span class="underline ml-1 text-[11px]">(VER / EDITAR)</span>';
       } else {
         badgeEstado.className = 'font-bold text-xs md:text-sm text-rose-800 bg-rose-100 hover:bg-rose-200 px-3 py-1 rounded-lg uppercase cursor-pointer transition';
         badgeEstado.innerHTML = '🔴 Máquina parada <span class="underline ml-1 text-[11px]">(VER / EDITAR)</span>';
