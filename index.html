@@ -59,7 +59,7 @@
       <div id="empty-maquinas-alert" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-8 text-center space-y-3">
         <h2 class="text-xl font-extrabold text-amber-900">Aún no hay máquinas dadas de alta</h2>
         <p class="text-sm text-amber-800 max-w-lg mx-auto">
-          Ve a la pestaña <b>Configuración</b> (PIN: 1234) para registrar tus 5 máquinas (Inyección, Soplado Clásico Parker/Akei y Soplado de Preforma) junto con el nombre de su foto `.jpeg`.
+          Ve a la pestaña <b>Configuración</b> (PIN: 1234) para registrar tus 5 máquinas (Inyección, Soplado Clásico Parker/Akei y Soplado de Preforma) subiendo su foto directamente.
         </p>
         <button onclick="switchTab('admin')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">
           Ir a Configuración
@@ -112,10 +112,10 @@
                  onload="this.style.display='block'; document.getElementById('maquina-imagen-fallback').classList.add('hidden');"
                  class="max-h-64 w-auto object-contain transition-all duration-300" />
             
-            <!-- Respaldo visual si aún no subes la imagen -->
+            <!-- Respaldo visual si la máquina aún no tiene foto -->
             <div id="maquina-imagen-fallback" class="hidden text-center p-6">
               <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-3xl mb-2">🏭</div>
-              <p class="text-xs font-semibold text-slate-500" id="fallback-nombre-archivo">Sube tu imagen a GitHub</p>
+              <p class="text-xs font-semibold text-slate-500">Sin foto asignada (puedes subirla en Configuración)</p>
             </div>
           </div>
 
@@ -286,7 +286,7 @@
         <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
           <div class="border-b border-slate-100 pb-3">
             <h3 class="font-extrabold text-lg text-slate-900">1. Catálogo de Máquinas de la Planta</h3>
-            <p class="text-xs text-slate-500">Da de alta las 2 de Inyección, las 2 de Soplado Clásico (Parker / Akei) y la de Soplado de Preforma.</p>
+            <p class="text-xs text-slate-500">Da de alta las 2 de Inyección, las 2 de Soplado Clásico (Parker / Akei) y la de Soplado de Preforma subiendo su imagen directamente.</p>
           </div>
 
           <form onsubmit="crearMaquina(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
@@ -310,14 +310,20 @@
             </div>
 
             <div class="md:col-span-2">
-              <label class="text-xs font-bold uppercase text-slate-500">Archivo Foto (.jpeg)</label>
-              <input type="text" id="new-maq-img" placeholder="parker.jpeg" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white" />
+              <label class="text-xs font-bold uppercase text-slate-500">Foto (.jpg / .jpeg / .png)</label>
+              <input type="file" id="new-maq-file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png" onchange="procesarFotoSubida(event)" class="w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2 mt-1 bg-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer" />
             </div>
 
             <div class="md:col-span-2">
-              <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl">
+              <button type="submit" id="btn-guardar-maq" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl">
                 + Agregar
               </button>
+            </div>
+
+            <!-- Vista previa de la foto seleccionada -->
+            <div id="admin-foto-preview-box" class="hidden md:col-span-12 flex items-center gap-3 pt-2 border-t border-slate-200/70">
+              <img id="admin-foto-preview" src="" class="h-14 w-auto rounded-lg border border-slate-200 bg-white p-1" />
+              <span class="text-xs font-semibold text-teal-700" id="admin-foto-status">Imagen lista para guardar</span>
             </div>
           </form>
 
@@ -417,6 +423,7 @@
 
     let maquinas = [], operadores = [], productos = [], roscas = [], registros = [], incidencias = [];
     let estadoSeleccionadoTemp = 'activa';
+    let imagenBase64Temp = '';
 
     async function init() {
       document.getElementById('fecha-actual-label').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -424,6 +431,47 @@
       await cargarRegistros();
       await cargarIncidencias();
       suscribirTiempoReal();
+    }
+
+    // Procesa y optimiza la imagen subida (.jpg, .jpeg, .png) para guardarla directo en Supabase
+    function procesarFotoSubida(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        imagenBase64Temp = '';
+        document.getElementById('admin-foto-preview-box').classList.add('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          // Fondo blanco por si suben un PNG transparente
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          imagenBase64Temp = canvas.toDataURL('image/jpeg', 0.85);
+          document.getElementById('admin-foto-preview').src = imagenBase64Temp;
+          document.getElementById('admin-foto-status').textContent = `Foto "${file.name}" lista y optimizada`;
+          document.getElementById('admin-foto-preview-box').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     async function cargarCatalogos() {
@@ -540,10 +588,15 @@
         badgeEstado.textContent = '🔴 Máquina parada';
       }
 
-      // Imagen grande a la derecha
-      const imgFile = maq.imagen_png || 'default-maquina.jpeg';
-      document.getElementById('fallback-nombre-archivo').textContent = `Sube "${imgFile}" en la raíz de GitHub`;
-      document.getElementById('maquina-imagen-preview').src = imgFile;
+      // Imagen grande a la derecha (soporta Base64 subido o archivo)
+      const imgPreview = document.getElementById('maquina-imagen-preview');
+      const fallback = document.getElementById('maquina-imagen-fallback');
+      if (maq.imagen_png && maq.imagen_png.length > 5 && maq.imagen_png !== 'default-maquina.png' && maq.imagen_png !== 'default-maquina.jpeg') {
+        imgPreview.src = maq.imagen_png;
+      } else {
+        imgPreview.style.display = 'none';
+        fallback.classList.remove('hidden');
+      }
     }
 
     function calcularPiezas() {
@@ -815,21 +868,29 @@
     }
 
     function renderAdminPanel() {
-      document.getElementById('admin-lista-maquinas').innerHTML = maquinas.map(m => `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
-          <div>
-            <div class="text-[11px] font-bold uppercase text-teal-600">${m.tipo}</div>
-            <div class="font-extrabold text-slate-900">${m.nombre}</div>
-            <div class="text-xs text-slate-500 mt-0.5">
-              ${m.usa_cavidades !== false && m.tipo !== 'Soplado Clásico' ? `Máx. ${m.cavidades_totales} cavidades • ` : 'Sin cavidades • '}
-              Foto: <span class="font-mono">${m.imagen_png || 'sin foto'}</span>
+      document.getElementById('admin-lista-maquinas').innerHTML = maquinas.map(m => {
+        const tieneFoto = m.imagen_png && m.imagen_png.startsWith('data:image');
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              ${tieneFoto
+                ? `<img src="${m.imagen_png}" class="w-14 h-14 object-contain rounded-xl border border-slate-100 bg-white p-1" />`
+                : `<div class="w-14 h-14 rounded-xl bg-slate-100 flex items-center justify-center text-xl">🏭</div>`
+              }
+              <div>
+                <div class="text-[11px] font-bold uppercase text-teal-600">${m.tipo}</div>
+                <div class="font-extrabold text-slate-900">${m.nombre}</div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  ${m.usa_cavidades !== false && m.tipo !== 'Soplado Clásico' ? `Máx. ${m.cavidades_totales} cavidades` : 'Sin cavidades'}
+                </div>
+              </div>
             </div>
+            <button onclick="eliminarMaquina('${m.id}')" class="text-xs text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg">
+              Quitar
+            </button>
           </div>
-          <button onclick="eliminarMaquina('${m.id}')" class="text-xs text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg">
-            Quitar
-          </button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       document.getElementById('lista-roscas-badges').innerHTML = roscas.map(r =>
         `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">${r.nombre}</span>`
@@ -845,15 +906,24 @@
       const tipo = document.getElementById('new-maq-tipo').value;
       const usaCav = tipo !== 'Soplado Clásico';
 
+      const btn = document.getElementById('btn-guardar-maq');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
       await db.from('prod_maquinas').insert([{
         nombre: document.getElementById('new-maq-nombre').value.trim(),
         tipo: tipo,
         usa_cavidades: usaCav,
         cavidades_totales: usaCav ? (parseInt(document.getElementById('new-maq-cav').value) || 4) : 1,
-        imagen_png: document.getElementById('new-maq-img').value.trim() || 'default-maquina.jpeg'
+        imagen_png: imagenBase64Temp || ''
       }]);
+
       e.target.reset();
+      imagenBase64Temp = '';
+      document.getElementById('admin-foto-preview-box').classList.add('hidden');
       onTipoMaquinaAdminChange();
+      btn.disabled = false;
+      btn.textContent = '+ Agregar';
       await cargarCatalogos();
     }
 
