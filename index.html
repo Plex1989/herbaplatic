@@ -90,21 +90,27 @@
         </div>
       </div>
 
-      <!-- Pestañas -->
-      <nav class="flex flex-wrap bg-slate-900/40 p-1 rounded-xl gap-1">
-        <button onclick="switchTab('planta')" id="btn-tab-planta" class="tab-active px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold transition">
-          Hoja de Producción
+      <!-- Pestañas + Botón Rápido Aviso de Material -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="abrirModalNuevoAviso()" class="bg-rose-600 hover:bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-extrabold uppercase shadow-sm flex items-center gap-1.5 transition active:scale-95">
+          📢 Aviso Material / Planta
         </button>
-        <button onclick="switchTab('checador')" id="btn-tab-checador" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
-          ⏱️ Checador
-        </button>
-        <button onclick="switchTab('monitor')" id="btn-tab-monitor" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
-          🔒 Monitor Gerencia
-        </button>
-        <button onclick="switchTab('admin')" id="btn-tab-admin" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
-          🔒 Configuración
-        </button>
-      </nav>
+
+        <nav class="flex flex-wrap bg-slate-900/40 p-1 rounded-xl gap-1">
+          <button onclick="switchTab('planta')" id="btn-tab-planta" class="tab-active px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold transition">
+            Hoja de Producción
+          </button>
+          <button onclick="switchTab('checador')" id="btn-tab-checador" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
+            ⏱️ Checador
+          </button>
+          <button onclick="switchTab('monitor')" id="btn-tab-monitor" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
+            🔒 Monitor Gerencia
+          </button>
+          <button onclick="switchTab('admin')" id="btn-tab-admin" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
+            🔒 Configuración
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -369,7 +375,7 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: MONITOR GERENCIA (MAESTRO - DETALLE) ==================== -->
+    <!-- ==================== VISTA 3: MONITOR GERENCIA ==================== -->
     <section id="view-monitor" class="hidden space-y-5">
       
       <div id="monitor-lock" class="max-w-md mx-auto bg-white p-8 rounded-3xl border border-slate-300 shadow-sm text-center space-y-4 mt-8">
@@ -383,6 +389,9 @@
       </div>
 
       <div id="monitor-panel" class="hidden space-y-5">
+
+        <!-- BANNER GRANDE Y VISIBLE DE AVISOS DE MATERIAL / PLANTA -->
+        <div id="banner-avisos-gerencia" class="hidden"></div>
         
         <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-xs flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
@@ -390,7 +399,7 @@
               📋 Resumen del Día / Turnos
             </button>
             <button onclick="switchMonitorSubTab('envase')" id="subtab-envase" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300">
-              🔍 Revisar Envase
+              🔍 Revisar Envase / Tapa
             </button>
             <button onclick="switchMonitorSubTab('maquina')" id="subtab-maquina" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300">
               📈 Historial Completo Máquina
@@ -410,7 +419,7 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA A: BOTONES POR MÁQUINA (IZQUIERDA) + DETALLE EN GRANDE (DERECHA) -->
+        <!-- SUB-VISTA A: BOTONES POR MÁQUINA + DETALLE EN GRANDE -->
         <div id="monitor-sub-vivo" class="space-y-4">
           
           <div class="bg-white px-5 py-3.5 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
@@ -431,36 +440,18 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA B: REVISAR ENVASE -->
+        <!-- SUB-VISTA B: REVISAR ENVASE / TAPA SEPARADO POR LOTES / CORRIDAS -->
         <div id="monitor-sub-envase" class="hidden space-y-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex-1 min-w-[260px]">
-              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Buscar Envase o Preforma (Ej. LYTO, TAPA, PREFORMA):</label>
-              <input type="text" id="monitor-buscar-envase-input" oninput="forzarMayus(this); renderMonitorPorEnvase()" placeholder="ESCRIBE EL NOMBRE DEL ENVASE..." class="w-full border-2 border-teal-500 rounded-xl px-4 py-2.5 text-sm font-extrabold uppercase" />
+            <div class="flex-1 min-w-[280px]">
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Buscar Producto Específico (Ej. TAPA LISA ROJA, LYTO VERDE, PREFORMA #35):</label>
+              <input type="text" id="monitor-buscar-envase-input" oninput="forzarMayus(this); renderMonitorPorEnvase()" placeholder="EJ. TAPA LISA ROJA..." class="w-full border-2 border-teal-500 rounded-xl px-4 py-2.5 text-sm font-extrabold uppercase" />
             </div>
             <div id="monitor-envase-totales" class="flex gap-4"></div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-300 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse paper-table text-xs">
-                <thead>
-                  <tr class="uppercase">
-                    <th>Fecha / Hora</th>
-                    <th>Máquina</th>
-                    <th>Producto</th>
-                    <th>Tamaño / Rosca</th>
-                    <th>Material / Color</th>
-                    <th>Turno</th>
-                    <th>Cantidad</th>
-                    <th>Kilos</th>
-                    <th>Operador(es)</th>
-                  </tr>
-                </thead>
-                <tbody id="tabla-historial-envase"></tbody>
-              </table>
-            </div>
-          </div>
+          <!-- Contenedor de Bloques por Lote / Corrida -->
+          <div id="contenedor-lotes-envase" class="space-y-5"></div>
         </div>
 
         <!-- SUB-VISTA C: HISTORIAL POR MÁQUINA -->
@@ -536,6 +527,9 @@
 
       <div id="admin-panel" class="hidden space-y-6">
 
+        <!-- BANNER GRANDE Y VISIBLE DE AVISOS DE MATERIAL / PLANTA EN ADMIN -->
+        <div id="banner-avisos-admin" class="hidden"></div>
+
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-300">
           <div class="flex items-center gap-3">
             <span class="text-sm font-extrabold uppercase text-slate-800">⏱️ Reloj Checador en Planta:</span>
@@ -590,7 +584,7 @@
           <div id="admin-lista-maquinas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- 2. Empleados (Con Edición Directa en Persiana, sin popups) -->
+        <!-- 2. Empleados (Con Edición Directa en Persiana) -->
         <div id="seccion-empleados-admin" class="bg-white p-6 rounded-3xl border border-slate-300 shadow-xs space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-base text-slate-900 uppercase">2. Personal / Operadores(as) y NIP de Checador</h3>
@@ -701,6 +695,36 @@
     </section>
   </main>
 
+  <!-- MODAL NUEVO AVISO DE MATERIAL / PLANTA -->
+  <div id="modal-nuevo-aviso" onclick="if(event.target===this) cerrarModalNuevoAviso()" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-rose-500">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">📢 Alerta Urgente a Gerencia / Admin</span>
+          <h3 class="text-lg font-extrabold text-slate-900 uppercase mt-0.5">Reportar Falta de Material o Aviso</h3>
+        </div>
+        <button type="button" onclick="cerrarModalNuevoAviso()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">✕</button>
+      </div>
+
+      <form onsubmit="guardarNuevoAviso(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">¿Qué material falta o cuál es el aviso? *</label>
+          <textarea id="aviso-mensaje-input" rows="3" oninput="forzarMayus(this)" required placeholder="EJ. SE ACABÓ EL MATERIAL DE PET BLANCO / FALTA PIGMENTO VERDE..." class="w-full border-2 border-rose-300 focus:border-rose-600 rounded-2xl p-3.5 text-sm font-extrabold text-slate-900 force-upper bg-rose-50/30"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Tu Nombre *</label>
+          <input type="text" id="aviso-reporta-input" oninput="forzarMayus(this)" required placeholder="EJ. YAZMIN / CARLOS" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm font-bold force-upper" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModalNuevoAviso()" class="px-4 py-2 text-xs font-bold text-slate-500 uppercase">Cancelar</button>
+          <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs uppercase shadow-sm">
+            📢 Enviar Aviso Ahora
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modales (Falla, Observación, Meta, Estado) -->
   <div id="modal-detalle-falla" onclick="if(event.target===this) cerrarModalDetalleFalla()" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-amber-400">
@@ -805,7 +829,7 @@
     const SUPABASE_KEY = 'sb_publishable_on1rkqvAIhSQonTODdk5fA_qTpEo_8H';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let maquinas = [], operadores = [], roscas = [], materiales = [], colores = [], envases = [], tamanos = [], registros = [], incidencias = [], asistencias = [];
+    let maquinas = [], operadores = [], roscas = [], materiales = [], colores = [], envases = [], tamanos = [], registros = [], incidencias = [], asistencias = [], avisos = [];
     let estadoSeleccionadoTemp = 'activa';
     let imagenBase64Temp = '';
     let cantidadEditadaManualmente = false;
@@ -819,7 +843,6 @@
       el.setSelectionRange(start, end);
     }
 
-    // Normaliza cualquier variante ("3", "3°", "3º") a "1°", "2°" o "3°"
     function normalizarTurno(t) {
       const s = String(t || '').trim();
       if (s.startsWith('2')) return '2°';
@@ -878,7 +901,90 @@
       await cargarRegistros();
       await cargarIncidencias();
       await cargarAsistencias();
+      await cargarAvisos();
       suscribirTiempoReal();
+    }
+
+    // ==================== SISTEMA DE AVISOS DE MATERIAL / PLANTA ====================
+    function abrirModalNuevoAviso() {
+      document.getElementById('aviso-mensaje-input').value = '';
+      document.getElementById('aviso-reporta-input').value = '';
+      document.getElementById('modal-nuevo-aviso').classList.remove('hidden');
+      document.getElementById('modal-nuevo-aviso').classList.add('flex');
+      setTimeout(() => document.getElementById('aviso-mensaje-input').focus(), 50);
+    }
+
+    function cerrarModalNuevoAviso() {
+      document.getElementById('modal-nuevo-aviso').classList.add('hidden');
+      document.getElementById('modal-nuevo-aviso').classList.remove('flex');
+    }
+
+    async function guardarNuevoAviso(e) {
+      e.preventDefault();
+      const msg = document.getElementById('aviso-mensaje-input').value.trim().toUpperCase();
+      const rep = document.getElementById('aviso-reporta-input').value.trim().toUpperCase();
+      if (!msg) return;
+
+      const { error } = await db.from('prod_avisos').insert([{
+        mensaje: msg,
+        reportado_por: rep || 'OPERADOR'
+      }]);
+      if (error) { alert('ERROR AL ENVIAR AVISO: ' + error.message); return; }
+
+      cerrarModalNuevoAviso();
+      alert('✅ AVISO ENVIADO A GERENCIA Y ADMINISTRACIÓN.');
+      await cargarAvisos();
+    }
+
+    async function cargarAvisos() {
+      const { data } = await db.from('prod_avisos').select('*').eq('resuelto', false).order('created_at', { ascending: false });
+      avisos = data || [];
+      renderBannersAvisos();
+    }
+
+    async function resolverAviso(id) {
+      await db.from('prod_avisos').update({ resuelto: true }).eq('id', id);
+      await cargarAvisos();
+    }
+
+    function renderBannersAvisos() {
+      const contenedores = ['banner-avisos-gerencia', 'banner-avisos-admin'];
+      if (!avisos.length) {
+        contenedores.forEach(id => document.getElementById(id).classList.add('hidden'));
+        return;
+      }
+
+      const htmlBanner = `
+        <div class="bg-rose-600 text-white rounded-2xl p-4 md:p-5 shadow-lg border-2 border-rose-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 font-extrabold text-sm md:text-base uppercase tracking-wide">
+              <span class="text-xl animate-bounce">🚨</span>
+              <span>AVISOS IMPORTANTES DE MATERIAL / PLANTA (${avisos.length})</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            ${avisos.map(a => `
+              <div class="bg-white text-slate-900 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                <div>
+                  <div class="font-extrabold text-sm md:text-base text-rose-800 uppercase">${a.mensaje}</div>
+                  <div class="text-[11px] font-bold text-slate-500 uppercase">
+                    REPORTADO POR: ${a.reportado_por || 'PLANTA'} • ${new Date(a.created_at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}
+                  </div>
+                </div>
+                <button type="button" onclick="resolverAviso('${a.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs uppercase shrink-0">
+                  ✅ Surtido / Quitar Aviso
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      contenedores.forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = htmlBanner;
+        el.classList.remove('hidden');
+      });
     }
 
     async function cargarConfig() {
@@ -903,7 +1009,7 @@
       await cargarConfig();
     }
 
-    // ==================== LÓGICA DEL RELOJ CHECADOR (TOLERANCIA 15 MIN + TURNO NOCTURNO) ====================
+    // ==================== LÓGICA DEL RELOJ CHECADOR ====================
     function onChecadorOperadorChange() {
       const opId = document.getElementById('checador-operador').value;
       const op = operadores.find(o => o.id === opId);
@@ -940,26 +1046,19 @@
           return;
         }
 
-        // Cálculo exacto de diferencia de entrada por turno
         let diff = 0;
         if (turnoBase === '1°') {
-          // 1° Turno entra a las 8:00 AM (480 min)
           diff = minActuales - 480;
         } else if (turnoBase === '2°') {
-          // 2° Turno entra a las 3:00 PM (900 min)
           diff = minActuales - 900;
         } else {
-          // 3° Turno entra a las 10:00 PM (1320 min) de la noche anterior y sale a las 8:00 AM (480 min)
           if (minActuales >= 720) {
-            // Checó entre 12:00 PM y 11:59 PM del día que inicia
             diff = minActuales - 1320;
           } else {
-            // Checó ya pasada la medianoche (ej. 4:39 AM -> debio entrar 10:00 PM de ayer = +1440 min)
             diff = (minActuales + 1440) - 1320;
           }
         }
 
-        // Tolerancia de 15 minutos
         const retardo = diff > 15 ? diff : 0;
 
         await db.from('prod_asistencia').insert([{
@@ -981,7 +1080,6 @@
         resBox.classList.remove('hidden');
 
       } else {
-        // MARCAR SALIDA
         const abierta = asistencias.find(a => a.operador_id === opId && !a.hora_salida);
         if (!abierta) {
           resBox.className = 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-rose-50 border-rose-300 text-rose-800';
@@ -1092,7 +1190,7 @@
       }).join('');
     }
 
-    // ==================== MONITOR GERENCIA (BOTONES MÁQUINA + DETALLE GRANDE) ====================
+    // ==================== MONITOR GERENCIA ====================
     function switchMonitorSubTab(sub) {
       ['vivo', 'maquina', 'envase', 'asistencia'].forEach(s => {
         document.getElementById(`monitor-sub-${s}`).classList.toggle('hidden', s !== sub);
@@ -1379,37 +1477,121 @@
       }).join('');
     }
 
+    // ==================== BUSCADOR ESPECÍFICO DE ENVASE/TAPA SEPARADO POR LOTES / CORRIDAS ====================
     function renderMonitorPorEnvase() {
       const q = document.getElementById('monitor-buscar-envase-input').value.trim().toUpperCase();
-      const filtrados = q
-        ? registros.filter(r => (r.envase_nombre || '').toUpperCase().includes(q) || (r.tamano_nombre || '').toUpperCase().includes(q))
-        : registros.slice(0, 50);
+      const palabras = q.split(/\s+/).filter(Boolean);
 
-      const totPz = filtrados.reduce((s, r) => s + (parseInt(r.piezas_calculadas) || 0), 0);
-      const totKg = filtrados.reduce((s, r) => s + (parseFloat(r.kilos_totales) || 0), 0);
+      // Filtra coincidiendo todas las palabras escritas (ej. "TAPA LISA ROJA" busca en producto + color + rosca + material + tamaño)
+      const filtrados = palabras.length > 0
+        ? registros.filter(r => {
+            const textoCompleto = `${r.envase_nombre || ''} ${r.tamano_nombre || ''} ${r.rosca_nombre || ''} ${r.material_nombre || ''} ${r.color_nombre || ''}`.toUpperCase();
+            return palabras.every(p => textoCompleto.includes(p));
+          })
+        : registros.slice(0, 60);
+
+      // Ordenar cronológicamente del más reciente al más antiguo
+      const ordenados = [...filtrados].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      const totPz = ordenados.reduce((s, r) => s + (parseInt(r.piezas_calculadas) || 0), 0);
+      const totKg = ordenados.reduce((s, r) => s + (parseFloat(r.kilos_totales) || 0), 0);
 
       document.getElementById('monitor-envase-totales').innerHTML = `
         <div class="bg-teal-50 border border-teal-200 px-4 py-2 rounded-xl text-right">
-          <div class="text-[10px] font-bold text-teal-700 uppercase">Total Encontrado</div>
+          <div class="text-[10px] font-bold text-teal-700 uppercase">Acumulado Total (${ordenados.length} registros)</div>
           <div class="text-base font-extrabold text-teal-950">${totPz.toLocaleString()} PZ (${totKg.toFixed(1)} KG)</div>
         </div>
       `;
 
-      document.getElementById('tabla-historial-envase').innerHTML = filtrados.map(r => {
-        const op1 = obtenerNombreOperador(r.operador_id);
-        const op2 = r.operador_2_id ? ` + ${obtenerNombreOperador(r.operador_2_id)}` : '';
+      const contenedor = document.getElementById('contenedor-lotes-envase');
+      if (!ordenados.length) {
+        contenedor.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-300 text-center text-sm font-bold text-slate-400 uppercase">No se encontraron registros para "${q}"</div>`;
+        return;
+      }
+
+      // Agrupar en Bloques / Corridas (si hay más de 48 horas de diferencia entre producciones, inicia un nuevo bloque separado)
+      const lotes = [];
+      let loteActual = [ordenados[0]];
+
+      for (let i = 1; i < ordenados.length; i++) {
+        const fechaPrev = new Date(ordenados[i - 1].created_at);
+        const fechaCurr = new Date(ordenados[i].created_at);
+        const diffHoras = Math.abs(fechaPrev - fechaCurr) / (1000 * 60 * 60);
+
+        if (diffHoras > 48) {
+          lotes.push(loteActual);
+          loteActual = [ordenados[i]];
+        } else {
+          loteActual.push(ordenados[i]);
+        }
+      }
+      lotes.push(loteActual);
+
+      contenedor.innerHTML = lotes.map((lote, idx) => {
+        const fechaFin = new Date(lote[0].created_at);
+        const fechaIni = new Date(lote[lote.length - 1].created_at);
+        const fmtFecha = (d) => d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
+        const rangoTexto = fechaIni.toDateString() === fechaFin.toDateString()
+          ? fmtFecha(fechaFin)
+          : `DEL ${fmtFecha(fechaIni)} AL ${fmtFecha(fechaFin)}`;
+
+        const pzLote = lote.reduce((s, r) => s + (parseInt(r.piezas_calculadas) || 0), 0);
+        const kgLote = lote.reduce((s, r) => s + (parseFloat(r.kilos_totales) || 0), 0);
+        const esMasReciente = idx === 0;
+
         return `
-          <tr class="paper-row uppercase">
-            <td class="font-bold">${new Date(r.created_at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}</td>
-            <td class="font-extrabold">${r.prod_maquinas?.nombre || '-'}</td>
-            <td class="font-extrabold text-teal-900">${r.envase_nombre || '-'}</td>
-            <td>${r.tamano_nombre || ''} ${r.rosca_nombre || ''}</td>
-            <td>${r.material_nombre || ''} • ${r.color_nombre || ''}</td>
-            <td class="text-center font-bold">${normalizarTurno(r.turno)}</td>
-            <td class="font-extrabold text-teal-800">${(r.piezas_calculadas || 0).toLocaleString()}</td>
-            <td class="font-bold">${r.kilos_totales || 0} KG</td>
-            <td>${op1}${op2}</td>
-          </tr>
+          <div class="bg-white rounded-2xl border-2 ${esMasReciente ? 'border-teal-500' : 'border-slate-300'} shadow-xs overflow-hidden">
+            <div class="${esMasReciente ? 'bg-teal-900 text-white' : 'bg-slate-800 text-white'} px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="${esMasReciente ? 'bg-teal-500 text-slate-950' : 'bg-slate-600 text-white'} text-[11px] font-extrabold px-2.5 py-0.5 rounded uppercase">
+                  CORRIDA / LOTE #${idx + 1} ${esMasReciente ? '(MÁS RECIENTE)' : ''}
+                </span>
+                <span class="font-extrabold text-xs md:text-sm uppercase">📅 ${rangoTexto}</span>
+              </div>
+              <div class="text-xs md:text-sm font-extrabold bg-black/25 px-3 py-1 rounded-xl">
+                SUBTOTAL LOTE: ${pzLote.toLocaleString()} PZ • ${kgLote.toFixed(1)} KG
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse paper-table text-xs">
+                <thead>
+                  <tr class="uppercase">
+                    <th>Fecha / Hora</th>
+                    <th>Máquina</th>
+                    <th>Producto</th>
+                    <th>Tamaño / Rosca</th>
+                    <th>Material / Color</th>
+                    <th>Turno</th>
+                    <th>Cantidad</th>
+                    <th>Kilos</th>
+                    <th>Operador(es)</th>
+                    <th>Observaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${lote.map(r => {
+                    const op1 = obtenerNombreOperador(r.operador_id);
+                    const op2 = r.operador_2_id ? ` + ${obtenerNombreOperador(r.operador_2_id)}` : '';
+                    return `
+                      <tr class="paper-row uppercase">
+                        <td class="font-bold">${new Date(r.created_at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}</td>
+                        <td class="font-extrabold">${r.prod_maquinas?.nombre || '-'}</td>
+                        <td class="font-extrabold text-teal-900">${r.envase_nombre || '-'}</td>
+                        <td>${r.tamano_nombre || ''} ${r.rosca_nombre || ''}</td>
+                        <td class="font-bold">${r.material_nombre || ''} • ${r.color_nombre || ''}</td>
+                        <td class="text-center font-bold">${normalizarTurno(r.turno)}</td>
+                        <td class="font-extrabold text-teal-800">${(r.piezas_calculadas || 0).toLocaleString()}</td>
+                        <td class="font-bold">${r.kilos_totales || 0} KG</td>
+                        <td>${op1}${op2}</td>
+                        <td class="text-slate-600">${r.observaciones || '-'}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -1682,6 +1864,7 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_config' }, () => cargarConfig())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_asistencia' }, () => cargarAsistencias())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_incidencias' }, () => cargarIncidencias())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_avisos' }, () => cargarAvisos())
         .subscribe();
     }
 
@@ -2139,6 +2322,7 @@
         document.getElementById('monitor-panel').classList.remove('hidden');
         document.getElementById('monitor-pin-input').value = '';
         renderMonitorVivo();
+        renderBannersAvisos();
       } else alert('PIN DE GERENCIA INCORRECTO');
     }
 
@@ -2153,6 +2337,7 @@
         document.getElementById('admin-lock').classList.add('hidden');
         document.getElementById('admin-panel').classList.remove('hidden');
         document.getElementById('admin-pin-input').value = '';
+        renderBannersAvisos();
       } else alert('PIN DE ADMINISTRADOR INCORRECTO');
     }
 
@@ -2211,7 +2396,6 @@
       await cargarCatalogos();
     }
 
-    // ==================== EDICIÓN DE EMPLEADOS DIRECTO EN EL FORMULARIO CON PERSIANA ====================
     function seleccionarOperadorParaEditar(id) {
       const op = operadores.find(o => o.id === id);
       if (!op) return;
