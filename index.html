@@ -20,21 +20,21 @@
       background-color: #0F2942;
       color: #FFFFFF;
       border-right: 1px solid #1E3A5F;
-      padding: 0.65rem 0.5rem;
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
+      padding: 0.65rem 0.45rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.03em;
     }
     .paper-row td {
       border-right: 1px solid #CBD5E1;
       border-bottom: 1.5px solid #94A3B8;
-      padding: 0.55rem 0.5rem;
+      padding: 0.55rem 0.45rem;
     }
     .paper-row:nth-child(odd) { background-color: #FFFFFF; }
     .paper-row:nth-child(even) { background-color: #F1F5F9; }
 
     /* Renglón activo para llenar abajo */
     .active-entry-row {
-      background-color: #FEFCE8 !important; /* Amarillo crema suave tipo hoja resaltada */
+      background-color: #FEFCE8 !important;
       border-top: 2.5px solid #0D9488;
       border-bottom: 2.5px solid #0D9488;
     }
@@ -47,8 +47,8 @@
       width: 100%;
       border: 1.5px solid #94A3B8;
       border-radius: 0.5rem;
-      padding: 0.5rem 0.5rem;
-      font-size: 0.82rem;
+      padding: 0.5rem 0.45rem;
+      font-size: 0.8rem;
       font-weight: 700;
       background-color: #FFFFFF;
       color: #0F172A;
@@ -67,7 +67,7 @@
 
   <!-- Barra Superior -->
   <header class="brand-header text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-[1480px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="bg-teal-500 text-white font-extrabold w-9 h-9 rounded-xl flex items-center justify-center text-base">
           HP
@@ -96,7 +96,7 @@
     </div>
   </header>
 
-  <main class="max-w-[1440px] mx-auto px-4 mt-5">
+  <main class="max-w-[1480px] mx-auto px-4 mt-5">
 
     <!-- ==================== VISTA 1: HOJA DE PRODUCCIÓN ==================== -->
     <section id="view-planta" class="space-y-5">
@@ -150,7 +150,7 @@
         </div>
       </div>
 
-      <!-- ==================== HOJA DE PAPEL UNIFICADA (ARRIBA LLENO -> ABAJO NUEVO) ==================== -->
+      <!-- ==================== HOJA DE PAPEL UNIFICADA (16 COLUMNAS EXACTAS) ==================== -->
       <div id="hoja-papel-wrapper" class="bg-white rounded-2xl shadow-md border-2 border-slate-300 overflow-hidden">
         
         <!-- Encabezado de la Libreta -->
@@ -179,30 +179,30 @@
           <span class="text-[11px] text-amber-800 font-semibold">Toca para usar el existente o continúa si es nuevo</span>
         </div>
 
-        <form id="registro-form" onsubmit="guardarRegistro(event)" class="overflow-x-auto">
+        <form id="registro-form" onsubmit="verificarYGuardarRegistro(event)" class="overflow-x-auto">
           <input type="hidden" id="edit-registro-id" value="" />
           <datalist id="datalist-envases"></datalist>
           <datalist id="datalist-roscas"></datalist>
           <datalist id="datalist-materiales"></datalist>
           <datalist id="datalist-colores"></datalist>
 
-          <table class="w-full min-w-[1360px] border-collapse paper-table text-xs">
+          <table class="w-full min-w-[1440px] border-collapse paper-table text-xs">
             <thead>
               <tr class="uppercase text-left">
                 <th class="w-24">Fecha / Hora</th>
-                <th class="w-44">Producto / Envase *</th>
+                <th class="w-40">Producto / Envase *</th>
                 <th class="w-24">Rosca *</th>
                 <th class="w-28">Material *</th>
                 <th class="w-28">Color / Tono *</th>
-                <th id="th-cavidades" class="w-20">Cavidades</th>
+                <th id="th-cavidades" class="w-24">Cavidades</th>
                 <th class="w-24">Cantidad *</th>
                 <th class="w-20">Conteo</th>
                 <th class="w-20">Golpes/m</th>
                 <th class="w-20">Peso (g)</th>
                 <th class="w-20">Kilos</th>
-                <th class="w-32">Operador 1 *</th>
-                <th class="w-32">Operador 2</th>
-                <th class="w-20">Turno *</th>
+                <th class="w-28">Operador 1 *</th>
+                <th class="w-28">Operador 2</th>
+                <th class="w-32">Turno (Horario) *</th>
                 <th class="w-36">Observaciones</th>
                 <th class="w-24 text-center">Acción</th>
               </tr>
@@ -290,12 +290,12 @@
                   <select id="reg-operador-2" class="sheet-input text-slate-600"></select>
                 </td>
 
-                <!-- Turno -->
+                <!-- Turno con horarios reales -->
                 <td>
                   <select id="reg-turno" required class="sheet-input">
-                    <option value="1°">1°</option>
-                    <option value="2°">2°</option>
-                    <option value="3°">3°</option>
+                    <option value="1°">1° (8AM - 3PM)</option>
+                    <option value="2°">2° (3PM - 10PM)</option>
+                    <option value="3°">3° (10PM - 8AM)</option>
                   </select>
                 </td>
 
@@ -449,6 +449,31 @@
     </section>
   </main>
 
+  <!-- Modal Alerta de Meta / Rendimiento por Golpes por Minuto -->
+  <div id="modal-alerta-meta" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 border-amber-400">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-extrabold">⚠️</div>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 uppercase">Revisión de Cantidad vs Golpes</h3>
+          <p class="text-xs font-bold text-amber-700 uppercase" id="alerta-meta-subtitulo">Diferencia detectada en la meta del turno</p>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-slate-800 space-y-2" id="alerta-meta-mensaje">
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalAlertaMeta()" class="px-4 py-2.5 text-xs font-extrabold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl uppercase">
+          ✏️ Revisar datos
+        </button>
+        <button type="button" onclick="ejecutarGuardadoFinal()" class="px-5 py-2.5 text-xs font-extrabold bg-teal-600 hover:bg-teal-700 text-white rounded-xl uppercase">
+          ✅ Sí, guardar así
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Reportar Falla -->
   <div id="modal-estado" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
@@ -484,7 +509,6 @@
     let estadoSeleccionadoTemp = 'activa';
     let imagenBase64Temp = '';
 
-    // Obligar MAYÚSCULAS reales en cada tecla
     function forzarMayus(el) {
       const start = el.selectionStart;
       const end = el.selectionEnd;
@@ -523,10 +547,7 @@
       const bar = document.getElementById('smart-suggestion-bar');
       const btns = document.getElementById('smart-suggestion-buttons');
 
-      if (valor.length < 2) {
-        bar.classList.add('hidden');
-        return;
-      }
+      if (valor.length < 2) { bar.classList.add('hidden'); return; }
 
       const normInput = normalizarTexto(valor);
       const coincidencias = config.lista.filter(item => {
@@ -695,7 +716,6 @@
         fallback.classList.remove('hidden');
       }
 
-      // Actualizar renglones de la hoja para esta máquina
       renderTablaRegistros();
     }
 
@@ -740,6 +760,55 @@
       document.getElementById('reg-cantidad').focus();
     }
 
+    // Validación inteligente de Meta por Turno y Golpes/minuto antes de guardar
+    function verificarYGuardarRegistro(e) {
+      e.preventDefault();
+
+      const maqId = document.getElementById('reg-maquina').value;
+      const maq = maquinas.find(m => m.id === maqId);
+      const usaCav = maq && maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
+
+      const golpes = parseFloat(document.getElementById('reg-golpes').value) || 0;
+      const cantidad = parseInt(document.getElementById('reg-cantidad').value) || 0;
+      const turno = document.getElementById('reg-turno').value;
+      const cavidades = usaCav ? (parseInt(document.getElementById('reg-cavidades').value) || 1) : 1;
+
+      if (golpes > 0 && cantidad > 0) {
+        // 1°: 8am-3pm (7h = 420m), 2°: 3pm-10pm (7h = 420m), 3°: 10pm-8am (10h = 600m)
+        const minutosTurno = turno === '3°' ? 600 : 420;
+        const horasTexto = turno === '3°' ? '10 HORAS (10PM A 8AM)' : (turno === '1°' ? '7 HORAS (8AM A 3PM)' : '7 HORAS (3PM A 10PM)');
+        const metaEsperada = Math.round(golpes * minutosTurno * cavidades);
+
+        // Si anotó menos del 70% de la meta o más del 120% (posible error de dedo)
+        if (cantidad < metaEsperada * 0.70 || cantidad > metaEsperada * 1.20) {
+          const esBajo = cantidad < metaEsperada * 0.70;
+          document.getElementById('alerta-meta-subtitulo').textContent = esBajo
+            ? 'PRODUCCIÓN POR DEBAJO DE LA META DEL TURNO'
+            : 'CANTIDAD MAYOR A LA CAPACIDAD TEÓRICA';
+
+          document.getElementById('alerta-meta-mensaje').innerHTML = `
+            <p>En el <b>${turno} TURNO (${horasTexto})</b> a un ritmo de <b>${golpes} golpes/min</b>${usaCav ? ` con <b>${cavidades} cavidades</b>` : ''}, la producción esperada es de aprox. <b>${metaEsperada.toLocaleString()} piezas</b>.</p>
+            <p>Sin embargo, anotaste <b class="text-rose-700 text-base">${cantidad.toLocaleString()} piezas</b>.</p>
+            <p class="text-xs text-slate-600 pt-1">${esBajo
+              ? '• Si hubo un paro o falla que bajó la producción, puedes guardar así y anotar el motivo en Observaciones.'
+              : '• Revisa que no hayas puesto un cero de más en la cantidad.'}</p>
+          `;
+
+          document.getElementById('modal-alerta-meta').classList.remove('hidden');
+          document.getElementById('modal-alerta-meta').classList.add('flex');
+          return;
+        }
+      }
+
+      ejecutarGuardadoFinal();
+    }
+
+    function cerrarModalAlertaMeta() {
+      document.getElementById('modal-alerta-meta').classList.add('hidden');
+      document.getElementById('modal-alerta-meta').classList.remove('flex');
+      document.getElementById('reg-cantidad').focus();
+    }
+
     async function asegurarEnCatalogo(tabla, listaActual, valorTexto) {
       if (!valorTexto) return '';
       const limpio = valorTexto.trim().toUpperCase();
@@ -752,8 +821,8 @@
       return limpio;
     }
 
-    async function guardarRegistro(e) {
-      e.preventDefault();
+    async function ejecutarGuardadoFinal() {
+      cerrarModalAlertaMeta();
       const editId = document.getElementById('edit-registro-id').value;
       const maqId = document.getElementById('reg-maquina').value;
       const maq = maquinas.find(m => m.id === maqId);
@@ -852,7 +921,7 @@
       return op ? op.nombre.toUpperCase() : '';
     }
 
-    // Mostrar arriba los renglones de la máquina seleccionada en orden cronológico (de arriba hacia abajo)
+    // Tabla con exactamente las mismas 16 columnas arriba y abajo (15 si es Soplado Clásico)
     function renderTablaRegistros() {
       const tbody = document.getElementById('tabla-registros');
       const maqId = document.getElementById('reg-maquina').value;
@@ -862,7 +931,6 @@
       const hoyStr = new Date().toLocaleDateString('es-MX');
       let countHoy = 0;
 
-      // Filtrar registros de esta máquina y ordenarlos del más antiguo al más reciente (como hoja de libreta)
       const registrosMaquina = registros
         .filter(r => r.maquina_id === maqId)
         .slice(0, 35)
@@ -884,8 +952,7 @@
           : '';
 
         const op1 = obtenerNombreOperador(r.operador_id) || '-';
-        const op2 = r.operador_2_id ? obtenerNombreOperador(r.operador_2_id) : '';
-        const operadoresTexto = op2 ? `${op1} + ${op2}` : op1;
+        const op2 = r.operador_2_id ? obtenerNombreOperador(r.operador_2_id) : '<span class="text-slate-300">—</span>';
 
         return `
           <tr class="paper-row uppercase text-slate-800">
@@ -903,7 +970,8 @@
             <td class="font-semibold">${r.golpes_minuto || '-'}</td>
             <td class="font-semibold">${r.peso_unitario_gr ? r.peso_unitario_gr + ' G' : '-'}</td>
             <td class="font-extrabold">${r.kilos_totales ? r.kilos_totales + ' KG' : '-'}</td>
-            <td class="font-bold whitespace-nowrap">${operadoresTexto}</td>
+            <td class="font-bold whitespace-nowrap">${op1}</td>
+            <td class="font-bold whitespace-nowrap">${op2}</td>
             <td class="font-extrabold text-center">${(r.turno || '').toUpperCase()}</td>
             <td class="text-slate-600 max-w-[160px] truncate font-medium">${(r.observaciones || '-').toUpperCase()}</td>
             <td class="text-center">
