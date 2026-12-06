@@ -196,26 +196,26 @@
           <datalist id="datalist-materiales"></datalist>
           <datalist id="datalist-colores"></datalist>
 
-          <table class="w-full min-w-[1180px] table-fixed border-collapse paper-table">
+          <table class="w-full min-w-[1220px] table-fixed border-collapse paper-table">
             <thead>
               <tr class="uppercase text-left">
-                <th class="w-[5.5%]">Fecha</th>
-                <th class="w-[9%]">Producto *</th>
-                <th id="th-tamano" class="w-[5%]">Tamaño *</th>
+                <th class="w-[7.2%]">Fecha *</th>
+                <th class="w-[8.8%]">Producto *</th>
+                <th id="th-tamano" class="w-[4.8%]">Tamaño *</th>
                 <th class="w-[4.8%]">Rosca *</th>
-                <th class="w-[5.8%]">Material *</th>
-                <th class="w-[6%]">Color *</th>
-                <th class="w-[7%]">Turno *</th>
-                <th id="th-cavidades" class="w-[6%]">Cav.</th>
-                <th class="w-[4.8%]">Golp/m</th>
-                <th class="w-[5.8%]">Cant. *</th>
-                <th class="w-[4.8%]">Peso(g)</th>
-                <th class="w-[5.2%]">Kilos</th>
-                <th class="w-[4.8%]">Conteo</th>
-                <th class="w-[6.2%]">Op. 1 *</th>
-                <th class="w-[6.2%]">Op. 2</th>
-                <th class="w-[7.8%]">Observ.</th>
-                <th class="w-[5.3%] text-center">Acción</th>
+                <th class="w-[5.6%]">Material *</th>
+                <th class="w-[5.8%]">Color *</th>
+                <th class="w-[6.8%]">Turno *</th>
+                <th id="th-cavidades" class="w-[5.8%]">Cav.</th>
+                <th class="w-[4.6%]">Golp/m</th>
+                <th class="w-[5.6%]">Cant. *</th>
+                <th class="w-[4.6%]">Peso(g)</th>
+                <th class="w-[5%]">Kilos</th>
+                <th class="w-[4.6%]">Conteo</th>
+                <th class="w-[6%]">Op. 1 *</th>
+                <th class="w-[6%]">Op. 2</th>
+                <th class="w-[7.5%]">Observ.</th>
+                <th class="w-[5.2%] text-center">Acción</th>
               </tr>
             </thead>
 
@@ -224,8 +224,9 @@
 
             <tfoot>
               <tr class="active-entry-row align-middle">
-                <td class="text-center font-extrabold text-[10px] text-teal-800 uppercase" id="label-renglon-nuevo">
-                  NUEVO ➔
+                <!-- Fecha editable para capturar días anteriores -->
+                <td>
+                  <input type="date" id="reg-fecha" required title="Cambia la fecha si estás capturando un día anterior" class="sheet-input text-[10px] px-1 border-amber-500 bg-amber-50/60" />
                 </td>
 
                 <td>
@@ -368,7 +369,7 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: MONITOR GERENCIA (LIMPIO Y EJECUTIVO) ==================== -->
+    <!-- ==================== VISTA 3: MONITOR GERENCIA (MAESTRO - DETALLE) ==================== -->
     <section id="view-monitor" class="hidden space-y-5">
       
       <div id="monitor-lock" class="max-w-md mx-auto bg-white p-8 rounded-3xl border border-slate-300 shadow-sm text-center space-y-4 mt-8">
@@ -393,7 +394,7 @@
               🔍 Revisar Envase
             </button>
             <button onclick="switchMonitorSubTab('maquina')" id="subtab-maquina" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300">
-              📈 Historial por Máquina
+              📈 Historial Completo Máquina
             </button>
             <button onclick="switchMonitorSubTab('asistencia')" id="subtab-asistencia" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300">
               ⏱️ Checador / Horas Extra
@@ -410,14 +411,14 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA A: RESUMEN LIMPIO POR MÁQUINA Y TURNO (SIN KPIS ESTORBANDO) -->
+        <!-- SUB-VISTA A: BOTONES POR MÁQUINA (IZQUIERDA) + DETALLE EN GRANDE (DERECHA) -->
         <div id="monitor-sub-vivo" class="space-y-4">
           
           <!-- Encabezado con Selector de Día -->
-          <div class="bg-white px-5 py-4 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
+          <div class="bg-white px-5 py-3.5 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="text-base md:text-lg font-extrabold text-slate-900 uppercase" id="monitor-jornada-titulo">RESUMEN DE PRODUCCIÓN — JORNADA DE HOY</h2>
-              <p class="text-xs text-slate-500 font-medium">Incluye el 3° turno nocturno (10 PM a 8 AM) y los turnos del día</p>
+              <p class="text-xs text-slate-500 font-medium">Selecciona una máquina a la izquierda para inspeccionar su turno en grande</p>
             </div>
             <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
               <label class="text-xs font-extrabold uppercase text-slate-700">📅 Ver otro día:</label>
@@ -426,8 +427,18 @@
             </div>
           </div>
 
-          <!-- Tarjetas Ejecutivas por Máquina (Esperado vs Real + Estado de Fallas) -->
-          <div id="monitor-cards-maquinas" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          <!-- Grid Maestro (4 cols) + Detalle Grande (8 cols) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            
+            <!-- Columna Izquierda: Botones Bonitos por Máquina -->
+            <div id="monitor-botones-maquinas" class="lg:col-span-4 space-y-2.5">
+            </div>
+
+            <!-- Columna Derecha: Panel en Grande de la Máquina Seleccionada -->
+            <div id="monitor-detalle-maquina" class="lg:col-span-8 bg-white rounded-3xl border-2 border-slate-300 shadow-sm overflow-hidden">
+            </div>
+
+          </div>
         </div>
 
         <!-- SUB-VISTA B: REVISAR ENVASE -->
@@ -789,6 +800,7 @@
     let cantidadEditadaManualmente = false;
     let configApp = { pin_admin: '1234', pin_gerencia: '1234', checador_activo: 'true' };
     let incidenciaActivaEditandoId = null;
+    let monitorMaquinaSeleccionadaId = null;
 
     function forzarMayus(el) {
       const start = el.selectionStart, end = el.selectionEnd;
@@ -819,7 +831,6 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    // Calcula la producción esperada teórica de un registro
     function calcularProduccionEsperada(registro, maq) {
       if (!registro.golpes_minuto || registro.golpes_minuto <= 0) return null;
       const minutosTurno = registro.turno === '3°' ? 600 : 420;
@@ -830,9 +841,11 @@
 
     async function init() {
       const hoyTexto = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
+      const hoyISO = obtenerFechaHoyStr();
       document.getElementById('fecha-actual-label').textContent = hoyTexto;
       document.getElementById('fecha-checador').textContent = hoyTexto;
-      document.getElementById('monitor-fecha-filtro').value = obtenerFechaHoyStr();
+      document.getElementById('monitor-fecha-filtro').value = hoyISO;
+      document.getElementById('reg-fecha').value = hoyISO;
 
       await cargarConfig();
       await cargarCatalogos();
@@ -1021,7 +1034,7 @@
       }).join('');
     }
 
-    // ==================== MONITOR GERENCIA (RESUMEN EJECUTIVO LIMPIO) ====================
+    // ==================== MONITOR GERENCIA (BOTONES MÁQUINA + DETALLE GRANDE) ====================
     function switchMonitorSubTab(sub) {
       ['vivo', 'maquina', 'envase', 'asistencia'].forEach(s => {
         document.getElementById(`monitor-sub-${s}`).classList.toggle('hidden', s !== sub);
@@ -1040,7 +1053,17 @@
       renderMonitorVivo();
     }
 
+    function seleccionarMaquinaMonitor(maqId) {
+      monitorMaquinaSeleccionadaId = maqId;
+      renderMonitorVivo();
+    }
+
     function renderMonitorVivo() {
+      if (!maquinas.length) return;
+      if (!monitorMaquinaSeleccionadaId || !maquinas.some(m => m.id === monitorMaquinaSeleccionadaId)) {
+        monitorMaquinaSeleccionadaId = maquinas[0].id;
+      }
+
       const fechaSel = document.getElementById('monitor-fecha-filtro').value || obtenerFechaHoyStr();
       const esHoy = fechaSel === obtenerFechaHoyStr();
 
@@ -1049,112 +1072,195 @@
         : `RESUMEN DE PRODUCCIÓN — DÍA ${fechaSel}`;
 
       const registrosJornada = registros.filter(r => obtenerFechaJornada(r.created_at) === fechaSel);
-      const grid = document.getElementById('monitor-cards-maquinas');
       const horaActual = new Date().getHours();
 
-      grid.innerHTML = maquinas.map(m => {
-        // Ordenar turnos: 3° (Noche), 1° (Mañana), 2° (Tarde)
-        const ordenTurno = { '3°': 1, '1°': 2, '2°': 3 };
-        const filasMaq = registrosJornada
-          .filter(r => r.maquina_id === m.id)
-          .sort((a, b) => (ordenTurno[a.turno] || 9) - (ordenTurno[b.turno] || 9));
-
+      // 1. Renderizar los Botones Elegantes de la Izquierda
+      const colBotones = document.getElementById('monitor-botones-maquinas');
+      colBotones.innerHTML = maquinas.map(m => {
+        const esActivaBtn = m.id === monitorMaquinaSeleccionadaId;
+        const filasMaq = registrosJornada.filter(r => r.maquina_id === m.id);
         const incActiva = incidencias.find(i => i.maquina_id === m.id && !i.resuelto);
 
-        // Banner de estado y fallas
-        let bannerEstado = '';
-        if (incActiva) {
-          bannerEstado = `
-            <div class="bg-rose-50 border border-rose-300 text-rose-900 px-3.5 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-extrabold uppercase">
-              <span>⚠️ FALLA REPORTADA: ${incActiva.motivo.replace(/^\[(FALLA|PARO)\]\s*/i, '')}</span>
-              <button onclick="resolverIncidenciaDesdeMonitor('${incActiva.id}', '${m.id}')" class="bg-white border border-rose-300 hover:bg-rose-100 px-2.5 py-1 rounded-lg text-[10px] shrink-0">Marcar Resuelta</button>
-            </div>`;
-        } else if (m.estado_actual !== 'activa') {
-          bannerEstado = `
-            <div class="bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase">
-              🟡 EQUIPO CON FALLA MENOR / DETENIDO
-            </div>`;
-        } else {
-          bannerEstado = `
-            <div class="bg-emerald-50/80 border border-emerald-200 text-emerald-800 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase flex items-center gap-1.5">
-              <span>✅ SIN FALLAS REPORTADAS</span>
-            </div>`;
+        let indicadorDot = '🟢';
+        let textoEstadoMini = filasMaq.length > 0 ? `${filasMaq.length} TURNO(S) REGISTRADO(S)` : 'SIN CAPTURA AÚN';
+        if (incActiva || m.estado_actual !== 'activa') {
+          indicadorDot = m.estado_actual === 'parada' ? '🔴' : '🟡';
+          textoEstadoMini = m.estado_actual === 'parada' ? 'MÁQUINA PARADA' : 'FALLA REPORTADA';
         }
 
-        // Aviso si terminó la noche y no capturaron nada
-        const tieneTurnoNoche = filasMaq.some(f => f.turno === '3°');
-        const alertaOmision = (esHoy && horaActual >= 8 && m.estado_actual === 'activa' && !tieneTurnoNoche)
-          ? `<div class="bg-amber-100/80 border border-amber-300 text-amber-950 text-[11px] font-extrabold px-3 py-1.5 rounded-xl uppercase">
-               ⏳ TURNO NOCTURNO (3°) AÚN SIN CAPTURAR EN HOJA
-             </div>`
-          : '';
-
-        // Resumen ejecutivo por cada turno trabajado en esa máquina
-        const contenidoTurnos = filasMaq.length > 0
-          ? `<div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
-              ${filasMaq.map(f => {
-                const op1 = obtenerNombreOperador(f.operador_id);
-                const op2 = f.operador_2_id ? ` + ${obtenerNombreOperador(f.operador_2_id)}` : '';
-                const prodNombre = `${f.envase_nombre || ''} ${f.tamano_nombre || ''} ${f.rosca_nombre || ''} (${f.color_nombre || ''})`.trim();
-                const real = parseInt(f.piezas_calculadas) || 0;
-                const esperada = calcularProduccionEsperada(f, m);
-
-                let comparativaHtml = `<span class="font-extrabold text-slate-900 text-sm">${real.toLocaleString()} PZ</span>`;
-                if (esperada && esperada > 0) {
-                  const pct = Math.round((real / esperada) * 100);
-                  const colorPct = pct >= 90 ? 'text-emerald-700 bg-emerald-100' : (pct >= 75 ? 'text-amber-800 bg-amber-100' : 'text-rose-800 bg-rose-100');
-                  comparativaHtml = `
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                      <span class="text-slate-500 font-bold">ESPERADA: <strong class="text-slate-800">${esperada.toLocaleString()}</strong></span>
-                      <span class="text-slate-300">|</span>
-                      <span class="text-slate-500 font-bold">CANTIDAD REAL: <strong class="text-teal-800 text-sm">${real.toLocaleString()}</strong></span>
-                      <span class="${colorPct} font-extrabold px-2 py-0.5 rounded-md text-[11px]">${pct}% META</span>
-                    </div>`;
-                }
-
-                const notaHtml = f.observaciones
-                  ? `<div onclick="abrirModalVerObs('${f.id}')" class="mt-1.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg font-bold cursor-pointer truncate">📝 NOTA: ${f.observaciones}</div>`
-                  : '';
-
-                return `
-                  <div class="p-3 bg-white hover:bg-slate-50 transition uppercase">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                      <span class="bg-slate-900 text-white text-[11px] font-extrabold px-2 py-0.5 rounded">TURNO ${f.turno}</span>
-                      <span class="text-[11px] font-bold text-slate-500">👷 ${op1}${op2}</span>
-                    </div>
-                    <div class="font-extrabold text-sm text-slate-900 mb-1">${prodNombre}</div>
-                    ${comparativaHtml}
-                    ${notaHtml}
-                  </div>
-                `;
-              }).join('')}
-            </div>`
-          : `<div class="p-4 text-center text-xs text-slate-400 font-bold uppercase bg-slate-50 rounded-xl border border-dashed border-slate-300">
-               Sin producción registrada en esta jornada
-             </div>`;
+        const claseTarjeta = esActivaBtn
+          ? 'bg-slate-900 text-white border-2 border-teal-500 shadow-md scale-[1.01]'
+          : 'bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-300';
 
         return `
-          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-xs flex flex-col justify-between gap-3">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  ${m.imagen_png ? `<img src="${m.imagen_png}" class="w-14 h-12 object-contain rounded-lg border border-slate-200 bg-white" />` : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-xl">🏭</div>`}
-                  <div>
-                    <span class="text-[10px] font-extrabold uppercase text-teal-700">${m.tipo}</span>
-                    <h3 class="font-extrabold text-base text-slate-900 uppercase leading-tight">${m.nombre}</h3>
-                  </div>
-                </div>
-                <button onclick="verHistorialDeEstaMaquina('${m.id}')" class="text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg uppercase">
-                  Ver Historial ➔
-                </button>
+          <button type="button" onclick="seleccionarMaquinaMonitor('${m.id}')" class="w-full text-left p-3.5 rounded-2xl transition flex items-center justify-between gap-3 ${claseTarjeta}">
+            <div class="flex items-center gap-3 min-w-0">
+              ${m.imagen_png
+                ? `<img src="${m.imagen_png}" class="w-14 h-12 object-contain rounded-xl bg-white p-1 border border-slate-200 shrink-0" />`
+                : `<div class="w-14 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">🏭</div>`
+              }
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold uppercase ${esActivaBtn ? 'text-teal-300' : 'text-teal-700'}">${m.tipo}</div>
+                <div class="font-extrabold text-sm md:text-base uppercase truncate">${m.nombre}</div>
+                <div class="text-[11px] font-bold uppercase mt-0.5 ${esActivaBtn ? 'text-slate-300' : 'text-slate-500'}">${indicadorDot} ${textoEstadoMini}</div>
               </div>
-              ${bannerEstado}
-              ${alertaOmision}
-              ${contenidoTurnos}
             </div>
-          </div>
+            <span class="text-lg font-extrabold ${esActivaBtn ? 'text-teal-400' : 'text-slate-400'}">➔</span>
+          </button>
         `;
       }).join('');
+
+      // 2. Renderizar el Panel en Grande de la Derecha para la Máquina Seleccionada
+      const maqSel = maquinas.find(m => m.id === monitorMaquinaSeleccionadaId);
+      const panelDetalle = document.getElementById('monitor-detalle-maquina');
+      if (!maqSel) return;
+
+      const ordenTurno = { '3°': 1, '1°': 2, '2°': 3 };
+      const filasMaqSel = registrosJornada
+        .filter(r => r.maquina_id === maqSel.id)
+        .sort((a, b) => (ordenTurno[a.turno] || 9) - (ordenTurno[b.turno] || 9));
+
+      const incActiva = incidencias.find(i => i.maquina_id === maqSel.id && !i.resuelto);
+
+      let bannerEstado = '';
+      if (incActiva) {
+        bannerEstado = `
+          <div class="bg-rose-50 border-2 border-rose-300 text-rose-950 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase text-rose-700">⚠️ FALLA / PARO REPORTADO EN ESTA MÁQUINA</div>
+              <div class="text-sm md:text-base font-extrabold uppercase mt-0.5">${incActiva.motivo.replace(/^\[(FALLA|PARO)\]\s*/i, '')}</div>
+            </div>
+            <button onclick="resolverIncidenciaDesdeMonitor('${incActiva.id}', '${maqSel.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs uppercase shadow-xs">
+              🟢 Marcar Resuelta
+            </button>
+          </div>`;
+      } else if (maqSel.estado_actual !== 'activa') {
+        bannerEstado = `
+          <div class="bg-amber-50 border-2 border-amber-300 text-amber-950 p-4 rounded-2xl text-sm font-extrabold uppercase">
+            🟡 EQUIPO REPORTADO CON FALLA MENOR / DETENIDO
+          </div>`;
+      } else {
+        bannerEstado = `
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-2xl text-xs md:text-sm font-extrabold uppercase flex items-center gap-2">
+            <span>✅ SIN FALLAS REPORTADAS — EQUIPO TRABAJANDO NORMAL</span>
+          </div>`;
+      }
+
+      const tieneTurnoNoche = filasMaqSel.some(f => f.turno === '3°');
+      const alertaOmision = (esHoy && horaActual >= 8 && maqSel.estado_actual === 'activa' && !tieneTurnoNoche)
+        ? `<div class="bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold px-4 py-2.5 rounded-2xl uppercase">
+             ⏳ AVISO: EL TURNO NOCTURNO (3°) AÚN NO HA LLENADO SU HOJA DE PRODUCCIÓN
+           </div>`
+        : '';
+
+      const bloquesTurnos = filasMaqSel.length > 0
+        ? `<div class="space-y-3">
+            ${filasMaqSel.map(f => {
+              const op1 = obtenerNombreOperador(f.operador_id);
+              const op2 = f.operador_2_id ? ` + ${obtenerNombreOperador(f.operador_2_id)}` : '';
+              const prodNombre = `${f.envase_nombre || ''} ${f.tamano_nombre || ''} ${f.rosca_nombre || ''}`.trim();
+              const matColor = `${f.material_nombre || ''} • ${f.color_nombre || ''}`;
+              const real = parseInt(f.piezas_calculadas) || 0;
+              const esperada = calcularProduccionEsperada(f, maqSel);
+              const usaCav = maqSel.usa_cavidades !== false && maqSel.tipo !== 'Soplado Clásico';
+
+              let bloqueMeta = `
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <div class="text-[10px] font-bold text-slate-500 uppercase">Cantidad Producida</div>
+                  <div class="text-xl font-extrabold text-teal-800">${real.toLocaleString()} PZ</div>
+                </div>`;
+
+              if (esperada && esperada > 0) {
+                const pct = Math.round((real / esperada) * 100);
+                const badgePct = pct >= 90
+                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                  : (pct >= 75 ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-rose-100 text-rose-900 border-rose-300');
+
+                bloqueMeta = `
+                  <div class="grid grid-cols-3 gap-2.5 pt-2">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                      <div class="text-[10px] font-bold text-slate-500 uppercase">Producción Esperada</div>
+                      <div class="text-lg md:text-xl font-extrabold text-slate-800">${esperada.toLocaleString()} PZ</div>
+                    </div>
+                    <div class="bg-teal-50/70 p-3 rounded-xl border border-teal-200">
+                      <div class="text-[10px] font-bold text-teal-700 uppercase">Cantidad Real</div>
+                      <div class="text-lg md:text-xl font-extrabold text-teal-900">${real.toLocaleString()} PZ</div>
+                    </div>
+                    <div class="p-3 rounded-xl border flex flex-col justify-center items-center ${badgePct}">
+                      <div class="text-[10px] font-bold uppercase">Cumplimiento</div>
+                      <div class="text-lg md:text-xl font-extrabold">${pct}% META</div>
+                    </div>
+                  </div>`;
+              }
+
+              return `
+                <div class="p-4 md:p-5 rounded-2xl border-2 border-slate-200 bg-white space-y-2.5 uppercase">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="bg-slate-900 text-white text-xs font-extrabold px-3 py-1 rounded-lg">TURNO ${f.turno}</span>
+                      <span class="text-xs font-bold text-slate-500">${new Date(f.created_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg">👷 ${op1}${op2}</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <div class="text-lg font-extrabold text-slate-900">${prodNombre}</div>
+                      <div class="text-xs font-bold text-slate-500">${matColor} ${usaCav && f.cavidades_activas ? `• CAVIDADES: ${f.cavidades_activas} DE ${maqSel.cavidades_totales}` : ''} ${f.golpes_minuto ? `• ${f.golpes_minuto} GOLPES/MIN` : ''}</div>
+                    </div>
+                    <div class="text-sm font-extrabold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">
+                      ⚖️ ${f.kilos_totales || 0} KG
+                    </div>
+                  </div>
+
+                  ${bloqueMeta}
+
+                  ${f.observaciones
+                    ? `<div class="mt-2 bg-amber-50 border border-amber-300 text-amber-950 p-3 rounded-xl text-xs font-extrabold">
+                         📝 OBSERVACIONES: ${f.observaciones}
+                       </div>`
+                    : `<div class="text-[11px] text-slate-400 font-semibold pt-1">Sin observaciones adicionales en este turno</div>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>`
+        : `<div class="p-10 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 space-y-1">
+             <div class="text-3xl">📋</div>
+             <div class="text-sm font-extrabold text-slate-600 uppercase">Sin producción registrada en esta jornada</div>
+             <div class="text-xs text-slate-400">Cuando capturen un turno en la Hoja de Producción aparecerá aquí automáticamente.</div>
+           </div>`;
+
+      panelDetalle.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 border-b border-slate-200 bg-slate-50/70">
+          <div class="md:col-span-7 p-5 md:p-6 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">${maqSel.tipo}</span>
+              <h3 class="text-2xl font-extrabold text-slate-900 uppercase mt-0.5">${maqSel.nombre}</h3>
+              <p class="text-xs text-slate-500 font-bold uppercase mt-1">
+                ${maqSel.usa_cavidades !== false && maqSel.tipo !== 'Soplado Clásico' ? `Molde de ${maqSel.cavidades_totales} cavidades` : 'Proceso de Soplado Clásico'}
+              </p>
+            </div>
+            <div class="mt-4">
+              <button onclick="verHistorialDeEstaMaquina('${maqSel.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl uppercase">
+                📈 Ver Historial Completo del Mes ➔
+              </button>
+            </div>
+          </div>
+          <div class="md:col-span-5 bg-white p-4 flex items-center justify-center min-h-[170px] border-t md:border-t-0 md:border-l border-slate-200">
+            ${maqSel.imagen_png
+              ? `<img src="${maqSel.imagen_png}" class="max-h-40 w-auto object-contain" />`
+              : `<div class="text-4xl text-slate-300">🏭</div>`
+            }
+          </div>
+        </div>
+
+        <div class="p-5 md:p-6 space-y-4">
+          ${bannerEstado}
+          ${alertaOmision}
+          ${bloquesTurnos}
+        </div>
+      `;
     }
 
     function verHistorialDeEstaMaquina(maqId) {
@@ -1723,6 +1829,17 @@
       return limpio;
     }
 
+    // Construye el timestamp respetando la fecha elegida por el operador (para cargar días pasados)
+    function construirFechaRegistroISO(fechaStr, turno) {
+      const hoyStr = obtenerFechaHoyStr();
+      if (!fechaStr || fechaStr === hoyStr) {
+        return new Date().toISOString();
+      }
+      // Si eligió una fecha pasada, le ponemos una hora acorde al turno elegido para que cuadre en la jornada de ese día
+      const horaTurno = turno === '3°' ? '06:30:00' : (turno === '1°' ? '14:30:00' : '21:30:00');
+      return new Date(`${fechaStr}T${horaTurno}`).toISOString();
+    }
+
     async function ejecutarGuardadoFinal() {
       cerrarModalAlertaMeta();
       const editId = document.getElementById('edit-registro-id').value;
@@ -1740,6 +1857,8 @@
       const cantidadVal = parseInt(document.getElementById('reg-cantidad').value) || 0;
       const kilosVal = parseFloat(document.getElementById('reg-kilos').value) || 0;
       const op2Val = document.getElementById('reg-operador-2').value || null;
+      const turnoVal = document.getElementById('reg-turno').value.toUpperCase();
+      const fechaElegida = document.getElementById('reg-fecha').value;
 
       const payload = {
         maquina_id: maqId,
@@ -1756,8 +1875,9 @@
         kilos_totales: kilosVal,
         operador_id: document.getElementById('reg-operador').value,
         operador_2_id: op2Val,
-        turno: document.getElementById('reg-turno').value.toUpperCase(),
+        turno: turnoVal,
         observaciones: document.getElementById('reg-obs').value.trim().toUpperCase(),
+        created_at: construirFechaRegistroISO(fechaElegida, turnoVal),
         updated_at: new Date().toISOString()
       };
 
@@ -1779,6 +1899,9 @@
       document.getElementById('edit-registro-id').value = r.id;
       document.getElementById('reg-maquina').value = r.maquina_id;
 
+      const d = new Date(r.created_at);
+      document.getElementById('reg-fecha').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
       document.getElementById('reg-envase').value = (r.envase_nombre || '').toUpperCase();
       document.getElementById('reg-tamano').value = (r.tamano_nombre || '').toUpperCase();
       document.getElementById('reg-rosca').value = (r.rosca_nombre || '').toUpperCase();
@@ -1796,7 +1919,6 @@
       document.getElementById('reg-obs').value = (r.observaciones || '').toUpperCase();
 
       document.getElementById('smart-suggestion-bar').classList.add('hidden');
-      document.getElementById('label-renglon-nuevo').textContent = 'EDIT ➔';
       document.getElementById('btn-submit-reg').textContent = 'ACTUALIZAR';
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
       document.getElementById('registro-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1805,6 +1927,7 @@
     function resetForm() {
       cantidadEditadaManualmente = false;
       document.getElementById('edit-registro-id').value = '';
+      document.getElementById('reg-fecha').value = obtenerFechaHoyStr();
       document.getElementById('reg-envase').value = '';
       document.getElementById('reg-tamano').value = '';
       document.getElementById('reg-rosca').value = '';
@@ -1817,7 +1940,6 @@
       document.getElementById('reg-operador-2').value = '';
       document.getElementById('reg-obs').value = '';
       document.getElementById('smart-suggestion-bar').classList.add('hidden');
-      document.getElementById('label-renglon-nuevo').textContent = 'NUEVO ➔';
       document.getElementById('btn-submit-reg').textContent = 'GUARDAR';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
