@@ -326,8 +326,8 @@
               <select id="checador-operador" class="w-full rounded-2xl border-2 border-slate-300 focus:border-teal-600 p-3.5 text-base font-extrabold bg-slate-50 uppercase"></select>
             </div>
             <div>
-              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">2. Tu NIP Personal (4 dígitos) *</label>
-              <input type="password" id="checador-nip" maxlength="6" placeholder="••••" class="w-full rounded-2xl border-2 border-slate-300 focus:border-teal-600 p-3.5 text-center text-xl font-extrabold tracking-widest bg-slate-50" />
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">2. Tu NIP Personal (Inicial: 0000) *</label>
+              <input type="password" id="checador-nip" maxlength="6" placeholder="0000" class="w-full rounded-2xl border-2 border-slate-300 focus:border-teal-600 p-3.5 text-center text-xl font-extrabold tracking-widest bg-slate-50" />
             </div>
           </div>
 
@@ -344,7 +344,6 @@
         </div>
       </div>
 
-      <!-- Bitácora de asistencia de hoy -->
       <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-300 shadow-xs overflow-hidden">
         <div class="px-5 py-3.5 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
           <h3 class="font-extrabold text-sm text-slate-800 uppercase">Registros de Asistencia de Hoy</h3>
@@ -369,41 +368,41 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: MONITOR GERENCIA ==================== -->
-    <section id="view-monitor" class="hidden space-y-6">
+    <!-- ==================== VISTA 3: MONITOR GERENCIA (LIMPIO Y EJECUTIVO) ==================== -->
+    <section id="view-monitor" class="hidden space-y-5">
       
       <div id="monitor-lock" class="max-w-md mx-auto bg-white p-8 rounded-3xl border border-slate-300 shadow-sm text-center space-y-4 mt-8">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-teal-400 flex items-center justify-center text-2xl">📊</div>
         <h2 class="text-xl font-extrabold text-slate-900 uppercase">Acceso Monitor Gerencia</h2>
-        <p class="text-sm text-slate-500">Ingresa el PIN de gerencia para ver producción, estadísticas y asistencia</p>
+        <p class="text-sm text-slate-500">Ingresa el PIN de gerencia para ver el resumen de turnos</p>
         <input type="password" id="monitor-pin-input" maxlength="6" onkeydown="if(event.key==='Enter') desbloquearMonitor()" placeholder="••••" class="w-40 mx-auto text-center text-2xl tracking-widest border-2 border-slate-300 focus:border-teal-600 rounded-xl p-3 font-bold" />
         <div>
           <button onclick="desbloquearMonitor()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 py-3 rounded-xl uppercase text-sm">Entrar</button>
         </div>
       </div>
 
-      <div id="monitor-panel" class="hidden space-y-6">
+      <div id="monitor-panel" class="hidden space-y-5">
         
-        <!-- Barra de Herramientas del Gerente (Sub-vistas y Filtros) -->
+        <!-- Barra Superior de Navegación Rápida del Gerente -->
         <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-xs flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="switchMonitorSubTab('vivo')" id="subtab-vivo" class="bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase">
-              🏭 5 Máquinas / Jornada
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchMonitorSubTab('vivo')" id="subtab-vivo" class="bg-teal-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold uppercase shadow-xs">
+              📋 Resumen del Día / Turnos
             </button>
-            <button onclick="switchMonitorSubTab('maquina')" id="subtab-maquina" class="bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase">
+            <button onclick="switchMonitorSubTab('envase')" id="subtab-envase" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300">
+              🔍 Revisar Envase
+            </button>
+            <button onclick="switchMonitorSubTab('maquina')" id="subtab-maquina" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300">
               📈 Historial por Máquina
             </button>
-            <button onclick="switchMonitorSubTab('envase')" id="subtab-envase" class="bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase">
-              🔍 Buscar Envase
-            </button>
-            <button onclick="switchMonitorSubTab('asistencia')" id="subtab-asistencia" class="bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase">
-              ⏱️ Asistencia / Horas Extra
+            <button onclick="switchMonitorSubTab('asistencia')" id="subtab-asistencia" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300">
+              ⏱️ Checador / Horas Extra
             </button>
           </div>
 
           <div class="flex items-center gap-2">
             <button onclick="exportarCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl uppercase">
-              📥 Descargar Excel
+              📥 Excel
             </button>
             <button onclick="bloquearMonitor()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold px-3 py-2 rounded-xl uppercase">
               🔒 Bloquear
@@ -411,88 +410,31 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA A: LAS 5 MÁQUINAS EN VIVO / POR JORNADA (INCLUYE TURNO NOCTURNO) -->
-        <div id="monitor-sub-vivo" class="space-y-5">
+        <!-- SUB-VISTA A: RESUMEN LIMPIO POR MÁQUINA Y TURNO (SIN KPIS ESTORBANDO) -->
+        <div id="monitor-sub-vivo" class="space-y-4">
           
-          <!-- Selector de Jornada (Hoy con 3° turno nocturno incluido, o cualquier fecha pasada) -->
-          <div class="bg-white p-4 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
+          <!-- Encabezado con Selector de Día -->
+          <div class="bg-white px-5 py-4 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900 uppercase" id="monitor-jornada-titulo">JORNADA OPERATIVA DE HOY (INCLUYE 3° TURNO NOCTURNO)</h2>
-              <p class="text-xs text-slate-500">Agrupa desde las 10:00 PM de ayer hasta las 10:00 PM de hoy para revisar cómo entregó la noche.</p>
+              <h2 class="text-base md:text-lg font-extrabold text-slate-900 uppercase" id="monitor-jornada-titulo">RESUMEN DE PRODUCCIÓN — JORNADA DE HOY</h2>
+              <p class="text-xs text-slate-500 font-medium">Incluye el 3° turno nocturno (10 PM a 8 AM) y los turnos del día</p>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-extrabold uppercase text-slate-600">Ver fecha:</label>
-              <input type="date" id="monitor-fecha-filtro" onchange="renderMonitorVivo()" class="border-2 border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900" />
-              <button onclick="resetFechaMonitorHoy()" class="bg-teal-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl uppercase">Hoy</button>
-            </div>
-          </div>
-
-          <!-- KPIs de la Jornada Seleccionada -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-4 rounded-2xl border border-slate-300">
-              <p class="text-[11px] font-bold uppercase text-slate-500">Piezas en la Jornada</p>
-              <p id="kpi-piezas-hoy" class="text-2xl md:text-3xl font-extrabold text-teal-600 mt-1">0</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-300">
-              <p class="text-[11px] font-bold uppercase text-slate-500">Kilos en la Jornada</p>
-              <p id="kpi-kilos-hoy" class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">0 KG</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-300">
-              <p class="text-[11px] font-bold uppercase text-slate-500">Acumulado Mes Actual</p>
-              <p id="kpi-mes-actual" class="text-xl md:text-2xl font-extrabold text-slate-900 mt-1">0 PZ</p>
-              <p id="kpi-mes-anterior" class="text-[11px] text-slate-500">Mes pasado: 0 PZ</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-300">
-              <p class="text-[11px] font-bold uppercase text-slate-500">Fallas / Paros Activos</p>
-              <p id="kpi-alertas" class="text-2xl md:text-3xl font-extrabold text-rose-600 mt-1">0</p>
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+              <label class="text-xs font-extrabold uppercase text-slate-700">📅 Ver otro día:</label>
+              <input type="date" id="monitor-fecha-filtro" onchange="renderMonitorVivo()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-extrabold text-slate-900 bg-white" />
+              <button onclick="resetFechaMonitorHoy()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg uppercase">Hoy</button>
             </div>
           </div>
 
-          <!-- Tarjetas de las 5 Máquinas con sus Últimas Filas -->
-          <div id="monitor-cards-maquinas" class="grid grid-cols-1 xl:grid-cols-2 gap-5"></div>
+          <!-- Tarjetas Ejecutivas por Máquina (Esperado vs Real + Estado de Fallas) -->
+          <div id="monitor-cards-maquinas" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- SUB-VISTA B: HISTORIAL Y SALUD MENSUAL POR MÁQUINA -->
-        <div id="monitor-sub-maquina" class="hidden space-y-5">
-          <div class="bg-white p-5 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <label class="text-xs font-extrabold uppercase text-slate-600">Seleccionar Máquina:</label>
-              <select id="monitor-select-maquina" onchange="renderMonitorPorMaquina()" class="border-2 border-slate-300 rounded-xl px-4 py-2 text-base font-extrabold uppercase bg-slate-50"></select>
-            </div>
-            <div id="monitor-salud-maquina-badges" class="flex flex-wrap gap-3"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-300 overflow-hidden">
-            <div class="px-5 py-3 bg-slate-100 border-b border-slate-300 font-extrabold text-xs uppercase text-slate-800">
-              Historial Completo (Del más reciente hacia atrás)
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse paper-table text-xs">
-                <thead>
-                  <tr class="uppercase">
-                    <th>Fecha / Hora</th>
-                    <th>Turno</th>
-                    <th>Producto</th>
-                    <th>Tamaño/Rosca</th>
-                    <th>Material / Color</th>
-                    <th>Cav.</th>
-                    <th>Cantidad</th>
-                    <th>Kilos</th>
-                    <th>Operador(es)</th>
-                    <th>Observaciones</th>
-                  </tr>
-                </thead>
-                <tbody id="tabla-historial-maquina"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- SUB-VISTA C: BUSCADOR POR ENVASE / PRODUCTO -->
-        <div id="monitor-sub-envase" class="hidden space-y-5">
+        <!-- SUB-VISTA B: REVISAR ENVASE -->
+        <div id="monitor-sub-envase" class="hidden space-y-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
             <div class="flex-1 min-w-[260px]">
-              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Buscar Envase o Preforma (Ej. LYTO, 15ML, PREFORMA):</label>
+              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Buscar Envase o Preforma (Ej. LYTO, TAPA, PREFORMA):</label>
               <input type="text" id="monitor-buscar-envase-input" oninput="forzarMayus(this); renderMonitorPorEnvase()" placeholder="ESCRIBE EL NOMBRE DEL ENVASE..." class="w-full border-2 border-teal-500 rounded-xl px-4 py-2.5 text-sm font-extrabold uppercase" />
             </div>
             <div id="monitor-envase-totales" class="flex gap-4"></div>
@@ -520,11 +462,44 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA D: REPORTE DE ASISTENCIA / HORAS EXTRA / RETARDOS -->
-        <div id="monitor-sub-asistencia" class="hidden space-y-5">
+        <!-- SUB-VISTA C: HISTORIAL POR MÁQUINA -->
+        <div id="monitor-sub-maquina" class="hidden space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-extrabold uppercase text-slate-600">Seleccionar Máquina:</label>
+              <select id="monitor-select-maquina" onchange="renderMonitorPorMaquina()" class="border-2 border-slate-300 rounded-xl px-4 py-2 text-base font-extrabold uppercase bg-slate-50"></select>
+            </div>
+            <div id="monitor-salud-maquina-badges" class="flex flex-wrap gap-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-300 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse paper-table text-xs">
+                <thead>
+                  <tr class="uppercase">
+                    <th>Fecha / Hora</th>
+                    <th>Turno</th>
+                    <th>Producto</th>
+                    <th>Tamaño/Rosca</th>
+                    <th>Material / Color</th>
+                    <th>Cav.</th>
+                    <th>Esperada vs Real</th>
+                    <th>Kilos</th>
+                    <th>Operador(es)</th>
+                    <th>Observaciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-historial-maquina"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VISTA D: REPORTE DE ASISTENCIA -->
+        <div id="monitor-sub-asistencia" class="hidden space-y-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-300">
             <h3 class="font-extrabold text-base text-slate-900 uppercase">Resumen de Asistencia del Mes por Empleado</h3>
-            <p class="text-xs text-slate-500 mb-4">Cálculo automático de días asistidos, minutos de retardo, horas que debe por salir temprano y tiempo extra.</p>
+            <p class="text-xs text-slate-500 mb-4">Días trabajados, retardos acumulados, tiempo que debe por salir temprano y horas extra.</p>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse paper-table text-xs">
                 <thead>
@@ -561,7 +536,6 @@
       <div id="admin-panel" class="hidden space-y-6">
 
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-300">
-          <!-- Interruptor Reloj Checador -->
           <div class="flex items-center gap-3">
             <span class="text-sm font-extrabold uppercase text-slate-800">⏱️ Reloj Checador en Planta:</span>
             <button type="button" id="btn-toggle-checador" onclick="toggleChecador()" class="px-4 py-1.5 rounded-xl text-xs font-extrabold uppercase transition bg-emerald-600 text-white">
@@ -617,7 +591,7 @@
 
         <!-- 2. Empleados (Con Turno y NIP para Checador) -->
         <div class="bg-white p-6 rounded-3xl border border-slate-300 shadow-xs space-y-4">
-          <h3 class="font-extrabold text-base text-slate-900 uppercase">2. Personal / Operadores(as) y NIP de Checador</h3>
+          <h3 class="font-extrabold text-base text-slate-900 uppercase">2. Personal / Operadores(as) y NIP de Checador (Inicial: 0000)</h3>
           <form onsubmit="crearOperadorCompleto(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
             <input type="text" id="new-op-nombre" oninput="forzarMayus(this)" placeholder="NOMBRE (EJ. ROSARIO)" required class="border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold bg-white" />
             <select id="new-op-turno" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
@@ -625,7 +599,7 @@
               <option value="2°">TURNO BASE: 2° (3PM - 10PM)</option>
               <option value="3°">TURNO BASE: 3° (10PM - 8AM)</option>
             </select>
-            <input type="text" id="new-op-nip" maxlength="6" placeholder="NIP (EJ. 1234)" value="0000" required class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
+            <input type="text" id="new-op-nip" maxlength="6" placeholder="NIP (EJ. 0000)" value="0000" required class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
             <button type="submit" class="bg-teal-600 text-white font-bold py-2 rounded-xl text-xs uppercase">+ Agregar Empleado</button>
           </form>
           <div id="lista-ops-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
@@ -822,7 +796,6 @@
       el.setSelectionRange(start, end);
     }
 
-    // Reloj en vivo para la pantalla del Checador
     setInterval(() => {
       const relojEl = document.getElementById('reloj-vivo-checador');
       if (relojEl) {
@@ -830,8 +803,6 @@
       }
     }, 1000);
 
-    // Calcula a qué "Fecha de Jornada Operativa" pertenece un registro
-    // Si es entre 22:00 (10 PM) y 23:59, pertenece a la jornada del día siguiente (cuando termina el 3° turno a las 8 AM)
     function obtenerFechaJornada(fechaISO) {
       const d = new Date(fechaISO);
       if (d.getHours() >= 22) {
@@ -846,6 +817,15 @@
     function obtenerFechaHoyStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Calcula la producción esperada teórica de un registro
+    function calcularProduccionEsperada(registro, maq) {
+      if (!registro.golpes_minuto || registro.golpes_minuto <= 0) return null;
+      const minutosTurno = registro.turno === '3°' ? 600 : 420;
+      const usaCav = maq && maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
+      const cav = usaCav ? (registro.cavidades_activas || 1) : 1;
+      return Math.round(registro.golpes_minuto * minutosTurno * cav);
     }
 
     async function init() {
@@ -894,7 +874,7 @@
       if (!op) return;
       if ((op.nip_checador || '0000') !== nipIngresado) {
         resBox.className = 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-rose-50 border-rose-300 text-rose-800';
-        resBox.textContent = '❌ NIP INCORRECTO. INTENTA DE NUEVO.';
+        resBox.textContent = '❌ NIP INCORRECTO (EL NIP INICIAL ES 0000).';
         resBox.classList.remove('hidden');
         return;
       }
@@ -902,13 +882,9 @@
       const ahora = new Date();
       const fechaHoy = obtenerFechaHoyStr();
       const turnoBase = op.turno_asignado || '1°';
-
-      // Horarios oficiales de entrada y salida en minutos desde las 00:00
-      // 1°: 8:00 (480) a 15:00 (900) | 2°: 15:00 (900) a 22:00 (1320) | 3°: 22:00 (1320) a 08:00 (480)
       const minActuales = ahora.getHours() * 60 + ahora.getMinutes();
 
       if (tipo === 'entrada') {
-        // Verificar si ya tiene entrada abierta hoy
         const abierta = asistencias.find(a => a.operador_id === opId && !a.hora_salida && a.fecha_jornada === fechaHoy);
         if (abierta) {
           resBox.className = 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-amber-50 border-amber-300 text-amber-900';
@@ -919,10 +895,7 @@
 
         let minEntradaOficial = turnoBase === '1°' ? 480 : (turnoBase === '2°' ? 900 : 1320);
         let diff = minActuales - minEntradaOficial;
-        // Ajuste si entra después de medianoche en 3° turno
         if (turnoBase === '3°' && minActuales < 480) diff = (minActuales + 1440) - 1320;
-
-        // 10 minutos de tolerancia
         const retardo = diff > 10 ? diff : 0;
 
         await db.from('prod_asistencia').insert([{
@@ -942,7 +915,6 @@
         resBox.classList.remove('hidden');
 
       } else {
-        // MARCAR SALIDA
         const abierta = asistencias.find(a => a.operador_id === opId && !a.hora_salida);
         if (!abierta) {
           resBox.className = 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-rose-50 border-rose-300 text-rose-800';
@@ -965,7 +937,6 @@
           minutos_extra: extra
         }).eq('id', abierta.id);
 
-        // Revisar si llenó su hoja de producción hoy
         const llenoHojaHoy = registros.some(r =>
           obtenerFechaJornada(r.created_at) === fechaHoy &&
           (r.operador_id === opId || r.operador_2_id === opId)
@@ -1050,14 +1021,14 @@
       }).join('');
     }
 
-    // ==================== MONITOR GERENCIA (5 MÁQUINAS + FILTROS) ====================
+    // ==================== MONITOR GERENCIA (RESUMEN EJECUTIVO LIMPIO) ====================
     function switchMonitorSubTab(sub) {
       ['vivo', 'maquina', 'envase', 'asistencia'].forEach(s => {
         document.getElementById(`monitor-sub-${s}`).classList.toggle('hidden', s !== sub);
         const btn = document.getElementById(`subtab-${s}`);
         btn.className = s === sub
-          ? 'bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase'
-          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase';
+          ? 'bg-teal-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold uppercase shadow-xs'
+          : 'bg-slate-100 text-slate-800 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-extrabold uppercase border border-slate-300';
       });
       if (sub === 'maquina') renderMonitorPorMaquina();
       if (sub === 'envase') renderMonitorPorEnvase();
@@ -1074,40 +1045,15 @@
       const esHoy = fechaSel === obtenerFechaHoyStr();
 
       document.getElementById('monitor-jornada-titulo').textContent = esHoy
-        ? 'JORNADA OPERATIVA DE HOY (INCLUYE 3° TURNO NOCTURNO)'
-        : `HISTORIAL DE PLANTA DEL DÍA ${fechaSel}`;
+        ? 'RESUMEN DE PRODUCCIÓN — JORNADA DE HOY'
+        : `RESUMEN DE PRODUCCIÓN — DÍA ${fechaSel}`;
 
       const registrosJornada = registros.filter(r => obtenerFechaJornada(r.created_at) === fechaSel);
-
-      // KPIs de la jornada
-      const piezasJornada = registrosJornada.reduce((s, r) => s + (parseInt(r.piezas_calculadas) || 0), 0);
-      const kilosJornada = registrosJornada.reduce((s, r) => s + (parseFloat(r.kilos_totales) || 0), 0);
-
-      const ahora = new Date();
-      const mesActual = ahora.getMonth(), anioActual = ahora.getFullYear();
-      const mesPasado = mesActual === 0 ? 11 : mesActual - 1;
-      const anioMesPasado = mesActual === 0 ? anioActual - 1 : anioActual;
-
-      let pzMesAct = 0, pzMesAnt = 0;
-      registros.forEach(r => {
-        const d = new Date(r.created_at);
-        const pz = parseInt(r.piezas_calculadas || 0);
-        if (d.getMonth() === mesActual && d.getFullYear() === anioActual) pzMesAct += pz;
-        if (d.getMonth() === mesPasado && d.getFullYear() === anioMesPasado) pzMesAnt += pz;
-      });
-
-      document.getElementById('kpi-piezas-hoy').textContent = piezasJornada.toLocaleString();
-      document.getElementById('kpi-kilos-hoy').textContent = `${kilosJornada.toFixed(1)} KG`;
-      document.getElementById('kpi-mes-actual').textContent = `${pzMesAct.toLocaleString()} PZ`;
-      document.getElementById('kpi-mes-anterior').textContent = `MES PASADO: ${pzMesAnt.toLocaleString()} PZ`;
-      document.getElementById('kpi-alertas').textContent = maquinas.filter(m => m.estado_actual !== 'activa').length;
-
-      // Renderizar las 5 máquinas con sus últimas filas de esa jornada
       const grid = document.getElementById('monitor-cards-maquinas');
-      const horaActual = ahora.getHours();
+      const horaActual = new Date().getHours();
 
       grid.innerHTML = maquinas.map(m => {
-        // Ordenar los registros de esta máquina en la jornada: primero 3° turno, luego 1°, luego 2°
+        // Ordenar turnos: 3° (Noche), 1° (Mañana), 2° (Tarde)
         const ordenTurno = { '3°': 1, '1°': 2, '2°': 3 };
         const filasMaq = registrosJornada
           .filter(r => r.maquina_id === m.id)
@@ -1115,79 +1061,105 @@
 
         const incActiva = incidencias.find(i => i.maquina_id === m.id && !i.resuelto);
 
-        let estadoHtml = '<span class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-1 rounded-full">🟢 TRABAJANDO</span>';
-        if (m.estado_actual === 'falla_menor') {
-          estadoHtml = `<span class="bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full">🟡 FALLA MENOR</span>`;
-        } else if (m.estado_actual === 'parada') {
-          estadoHtml = `<span class="bg-rose-100 text-rose-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full">🔴 PARADA</span>`;
+        // Banner de estado y fallas
+        let bannerEstado = '';
+        if (incActiva) {
+          bannerEstado = `
+            <div class="bg-rose-50 border border-rose-300 text-rose-900 px-3.5 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-extrabold uppercase">
+              <span>⚠️ FALLA REPORTADA: ${incActiva.motivo.replace(/^\[(FALLA|PARO)\]\s*/i, '')}</span>
+              <button onclick="resolverIncidenciaDesdeMonitor('${incActiva.id}', '${m.id}')" class="bg-white border border-rose-300 hover:bg-rose-100 px-2.5 py-1 rounded-lg text-[10px] shrink-0">Marcar Resuelta</button>
+            </div>`;
+        } else if (m.estado_actual !== 'activa') {
+          bannerEstado = `
+            <div class="bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase">
+              🟡 EQUIPO CON FALLA MENOR / DETENIDO
+            </div>`;
+        } else {
+          bannerEstado = `
+            <div class="bg-emerald-50/80 border border-emerald-200 text-emerald-800 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase flex items-center gap-1.5">
+              <span>✅ SIN FALLAS REPORTADAS</span>
+            </div>`;
         }
 
-        // Detector de hoja olvidada: si es hoy después de las 8:15 AM, está trabajando y no capturaron el 3° turno
+        // Aviso si terminó la noche y no capturaron nada
         const tieneTurnoNoche = filasMaq.some(f => f.turno === '3°');
         const alertaOmision = (esHoy && horaActual >= 8 && m.estado_actual === 'activa' && !tieneTurnoNoche)
-          ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-extrabold px-3 py-1.5 rounded-xl">⚠️ SIN REPORTE DEL TURNO NOCTURNO (3°)</div>`
-          : '';
-
-        const alertaFalla = incActiva
-          ? `<div class="bg-rose-50 border border-rose-300 text-rose-900 text-xs font-extrabold px-3 py-2 rounded-xl flex items-center justify-between gap-2">
-               <span>🚨 ${incActiva.motivo.toUpperCase()}</span>
-               <button onclick="resolverIncidenciaDesdeMonitor('${incActiva.id}', '${m.id}')" class="bg-white border border-rose-300 px-2 py-0.5 rounded text-[10px] uppercase">Resolver</button>
+          ? `<div class="bg-amber-100/80 border border-amber-300 text-amber-950 text-[11px] font-extrabold px-3 py-1.5 rounded-xl uppercase">
+               ⏳ TURNO NOCTURNO (3°) AÚN SIN CAPTURAR EN HOJA
              </div>`
           : '';
 
-        const tablaHtml = filasMaq.length > 0
-          ? `<table class="w-full text-left border-collapse text-[11px] mt-2">
-               <thead>
-                 <tr class="bg-slate-800 text-white uppercase">
-                   <th class="p-2">Turno</th>
-                   <th class="p-2">Producto / Rosca</th>
-                   <th class="p-2">Cav.</th>
-                   <th class="p-2">Cantidad</th>
-                   <th class="p-2">Kilos</th>
-                   <th class="p-2">Operador(es)</th>
-                   <th class="p-2">Notas</th>
-                 </tr>
-               </thead>
-               <tbody class="divide-y divide-slate-200 uppercase font-bold">
-                 ${filasMaq.map(f => {
-                   const op1 = obtenerNombreOperador(f.operador_id);
-                   const op2 = f.operador_2_id ? ` + ${obtenerNombreOperador(f.operador_2_id)}` : '';
-                   const prodFull = `${f.envase_nombre || ''} ${f.tamano_nombre || ''} ${f.rosca_nombre || ''}`;
-                   const cavTxt = f.cavidades_activas ? `${f.cavidades_activas}/${m.cavidades_totales}` : '-';
-                   return `
-                     <tr class="hover:bg-slate-50">
-                       <td class="p-2 font-extrabold text-teal-800">${f.turno}</td>
-                       <td class="p-2">${prodFull} <span class="text-slate-500">(${f.color_nombre || ''})</span></td>
-                       <td class="p-2">${cavTxt}</td>
-                       <td class="p-2 font-extrabold">${(f.piezas_calculadas || 0).toLocaleString()}</td>
-                       <td class="p-2">${f.kilos_totales || 0} KG</td>
-                       <td class="p-2">${op1}${op2}</td>
-                       <td class="p-2 text-slate-500 max-w-[120px] truncate" title="${f.observaciones || ''}">${f.observaciones || '-'}</td>
-                     </tr>
-                   `;
-                 }).join('')}
-               </tbody>
-             </table>`
-          : `<div class="p-4 text-center text-xs text-slate-400 font-bold uppercase bg-slate-50 rounded-xl mt-2">Sin registros en esta jornada</div>`;
+        // Resumen ejecutivo por cada turno trabajado en esa máquina
+        const contenidoTurnos = filasMaq.length > 0
+          ? `<div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
+              ${filasMaq.map(f => {
+                const op1 = obtenerNombreOperador(f.operador_id);
+                const op2 = f.operador_2_id ? ` + ${obtenerNombreOperador(f.operador_2_id)}` : '';
+                const prodNombre = `${f.envase_nombre || ''} ${f.tamano_nombre || ''} ${f.rosca_nombre || ''} (${f.color_nombre || ''})`.trim();
+                const real = parseInt(f.piezas_calculadas) || 0;
+                const esperada = calcularProduccionEsperada(f, m);
+
+                let comparativaHtml = `<span class="font-extrabold text-slate-900 text-sm">${real.toLocaleString()} PZ</span>`;
+                if (esperada && esperada > 0) {
+                  const pct = Math.round((real / esperada) * 100);
+                  const colorPct = pct >= 90 ? 'text-emerald-700 bg-emerald-100' : (pct >= 75 ? 'text-amber-800 bg-amber-100' : 'text-rose-800 bg-rose-100');
+                  comparativaHtml = `
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span class="text-slate-500 font-bold">ESPERADA: <strong class="text-slate-800">${esperada.toLocaleString()}</strong></span>
+                      <span class="text-slate-300">|</span>
+                      <span class="text-slate-500 font-bold">CANTIDAD REAL: <strong class="text-teal-800 text-sm">${real.toLocaleString()}</strong></span>
+                      <span class="${colorPct} font-extrabold px-2 py-0.5 rounded-md text-[11px]">${pct}% META</span>
+                    </div>`;
+                }
+
+                const notaHtml = f.observaciones
+                  ? `<div onclick="abrirModalVerObs('${f.id}')" class="mt-1.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg font-bold cursor-pointer truncate">📝 NOTA: ${f.observaciones}</div>`
+                  : '';
+
+                return `
+                  <div class="p-3 bg-white hover:bg-slate-50 transition uppercase">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="bg-slate-900 text-white text-[11px] font-extrabold px-2 py-0.5 rounded">TURNO ${f.turno}</span>
+                      <span class="text-[11px] font-bold text-slate-500">👷 ${op1}${op2}</span>
+                    </div>
+                    <div class="font-extrabold text-sm text-slate-900 mb-1">${prodNombre}</div>
+                    ${comparativaHtml}
+                    ${notaHtml}
+                  </div>
+                `;
+              }).join('')}
+            </div>`
+          : `<div class="p-4 text-center text-xs text-slate-400 font-bold uppercase bg-slate-50 rounded-xl border border-dashed border-slate-300">
+               Sin producción registrada en esta jornada
+             </div>`;
 
         return `
-          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-xs space-y-2.5">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                ${m.imagen_png ? `<img src="${m.imagen_png}" class="w-14 h-12 object-contain rounded-lg border border-slate-200 bg-white" />` : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-xl">🏭</div>`}
-                <div>
-                  <span class="text-[10px] font-extrabold uppercase text-teal-700">${m.tipo}</span>
-                  <h3 class="font-extrabold text-base text-slate-900 uppercase">${m.nombre}</h3>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-xs flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  ${m.imagen_png ? `<img src="${m.imagen_png}" class="w-14 h-12 object-contain rounded-lg border border-slate-200 bg-white" />` : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-xl">🏭</div>`}
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase text-teal-700">${m.tipo}</span>
+                    <h3 class="font-extrabold text-base text-slate-900 uppercase leading-tight">${m.nombre}</h3>
+                  </div>
                 </div>
+                <button onclick="verHistorialDeEstaMaquina('${m.id}')" class="text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg uppercase">
+                  Ver Historial ➔
+                </button>
               </div>
-              ${estadoHtml}
+              ${bannerEstado}
+              ${alertaOmision}
+              ${contenidoTurnos}
             </div>
-            ${alertaFalla}
-            ${alertaOmision}
-            <div class="overflow-x-auto">${tablaHtml}</div>
           </div>
         `;
       }).join('');
+    }
+
+    function verHistorialDeEstaMaquina(maqId) {
+      document.getElementById('monitor-select-maquina').value = maqId;
+      switchMonitorSubTab('maquina');
     }
 
     async function resolverIncidenciaDesdeMonitor(incId, maqId) {
@@ -1209,14 +1181,13 @@
       });
 
       const totalPzMes = delMes.reduce((s, r) => s + (parseInt(r.piezas_calculadas) || 0), 0);
-      const totalKgMes = delMes.reduce((s, r) => s + (parseFloat(r.kilos_totales) || 0), 0);
       const fallasMes = incidencias.filter(i => {
         const d = new Date(i.created_at);
         return i.maquina_id === maqId && d.getMonth() === ahora.getMonth() && d.getFullYear() === ahora.getFullYear();
       }).length;
 
       document.getElementById('monitor-salud-maquina-badges').innerHTML = `
-        <span class="bg-teal-50 border border-teal-200 text-teal-900 text-xs font-extrabold px-3 py-1.5 rounded-xl">MES: ${totalPzMes.toLocaleString()} PZ (${totalKgMes.toFixed(1)} KG)</span>
+        <span class="bg-teal-50 border border-teal-200 text-teal-900 text-xs font-extrabold px-3 py-1.5 rounded-xl">MES: ${totalPzMes.toLocaleString()} PIEZAS</span>
         <span class="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold px-3 py-1.5 rounded-xl">${delMes.length} TURNOS TRABAJADOS</span>
         <span class="${fallasMes > 0 ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'} border text-xs font-extrabold px-3 py-1.5 rounded-xl">${fallasMes} FALLAS EN EL MES</span>
       `;
@@ -1225,6 +1196,10 @@
       document.getElementById('tabla-historial-maquina').innerHTML = todosMaq.map(r => {
         const op1 = obtenerNombreOperador(r.operador_id);
         const op2 = r.operador_2_id ? ` + ${obtenerNombreOperador(r.operador_2_id)}` : '';
+        const esp = calcularProduccionEsperada(r, maq);
+        const real = parseInt(r.piezas_calculadas) || 0;
+        const compTxt = esp ? `${esp.toLocaleString()} / <strong class="text-teal-800">${real.toLocaleString()}</strong>` : `<strong class="text-teal-800">${real.toLocaleString()}</strong>`;
+
         return `
           <tr class="paper-row uppercase">
             <td class="font-bold">${new Date(r.created_at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}</td>
@@ -1233,7 +1208,7 @@
             <td>${r.tamano_nombre || ''} ${r.rosca_nombre || ''}</td>
             <td>${r.material_nombre || ''} • ${r.color_nombre || ''}</td>
             <td class="text-center">${r.cavidades_activas ? `${r.cavidades_activas}/${maq.cavidades_totales}` : '-'}</td>
-            <td class="font-extrabold text-teal-800">${(r.piezas_calculadas || 0).toLocaleString()}</td>
+            <td class="text-center">${compTxt}</td>
             <td class="font-bold">${r.kilos_totales || 0} KG</td>
             <td>${op1}${op2}</td>
             <td class="text-slate-600">${r.observaciones || '-'}</td>
@@ -2094,7 +2069,6 @@
         </div>
       `).join('');
 
-      // Lista especial de empleados con Turno Base y NIP
       const contOps = document.getElementById('lista-ops-items');
       contOps.innerHTML = operadores.map(o => `
         <div class="flex items-center justify-between px-3 py-2.5 hover:bg-white transition gap-2">
