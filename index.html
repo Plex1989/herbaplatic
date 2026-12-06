@@ -224,7 +224,6 @@
 
             <tfoot>
               <tr class="active-entry-row align-middle">
-                <!-- Fecha editable para capturar días anteriores -->
                 <td>
                   <input type="date" id="reg-fecha" required title="Cambia la fecha si estás capturando un día anterior" class="sheet-input text-[10px] px-1 border-amber-500 bg-amber-50/60" />
                 </td>
@@ -324,7 +323,8 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">1. Selecciona tu Nombre *</label>
-              <select id="checador-operador" class="w-full rounded-2xl border-2 border-slate-300 focus:border-teal-600 p-3.5 text-base font-extrabold bg-slate-50 uppercase"></select>
+              <select id="checador-operador" onchange="onChecadorOperadorChange()" class="w-full rounded-2xl border-2 border-slate-300 focus:border-teal-600 p-3.5 text-base font-extrabold bg-slate-50 uppercase"></select>
+              <p id="checador-turno-info" class="text-[11px] font-bold text-teal-700 uppercase mt-1.5">TURNO ASIGNADO: 1° (8:00 AM - 3:00 PM)</p>
             </div>
             <div>
               <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">2. Tu NIP Personal (Inicial: 0000) *</label>
@@ -348,7 +348,7 @@
       <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-300 shadow-xs overflow-hidden">
         <div class="px-5 py-3.5 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
           <h3 class="font-extrabold text-sm text-slate-800 uppercase">Registros de Asistencia de Hoy</h3>
-          <span class="text-xs text-slate-500 font-bold uppercase">Tolerancia: 10 min</span>
+          <span class="text-xs text-slate-500 font-bold uppercase">Tolerancia: 15 min</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -384,7 +384,6 @@
 
       <div id="monitor-panel" class="hidden space-y-5">
         
-        <!-- Barra Superior de Navegación Rápida del Gerente -->
         <div class="bg-white p-4 rounded-2xl border border-slate-300 shadow-xs flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
             <button onclick="switchMonitorSubTab('vivo')" id="subtab-vivo" class="bg-teal-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold uppercase shadow-xs">
@@ -414,7 +413,6 @@
         <!-- SUB-VISTA A: BOTONES POR MÁQUINA (IZQUIERDA) + DETALLE EN GRANDE (DERECHA) -->
         <div id="monitor-sub-vivo" class="space-y-4">
           
-          <!-- Encabezado con Selector de Día -->
           <div class="bg-white px-5 py-3.5 rounded-2xl border border-slate-300 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="text-base md:text-lg font-extrabold text-slate-900 uppercase" id="monitor-jornada-titulo">RESUMEN DE PRODUCCIÓN — JORNADA DE HOY</h2>
@@ -427,17 +425,9 @@
             </div>
           </div>
 
-          <!-- Grid Maestro (4 cols) + Detalle Grande (8 cols) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            
-            <!-- Columna Izquierda: Botones Bonitos por Máquina -->
-            <div id="monitor-botones-maquinas" class="lg:col-span-4 space-y-2.5">
-            </div>
-
-            <!-- Columna Derecha: Panel en Grande de la Máquina Seleccionada -->
-            <div id="monitor-detalle-maquina" class="lg:col-span-8 bg-white rounded-3xl border-2 border-slate-300 shadow-sm overflow-hidden">
-            </div>
-
+            <div id="monitor-botones-maquinas" class="lg:col-span-4 space-y-2.5"></div>
+            <div id="monitor-detalle-maquina" class="lg:col-span-8 bg-white rounded-3xl border-2 border-slate-300 shadow-sm overflow-hidden"></div>
           </div>
         </div>
 
@@ -600,19 +590,40 @@
           <div id="admin-lista-maquinas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- 2. Empleados (Con Turno y NIP para Checador) -->
-        <div class="bg-white p-6 rounded-3xl border border-slate-300 shadow-xs space-y-4">
-          <h3 class="font-extrabold text-base text-slate-900 uppercase">2. Personal / Operadores(as) y NIP de Checador (Inicial: 0000)</h3>
-          <form onsubmit="crearOperadorCompleto(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-            <input type="text" id="new-op-nombre" oninput="forzarMayus(this)" placeholder="NOMBRE (EJ. ROSARIO)" required class="border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold bg-white" />
-            <select id="new-op-turno" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
-              <option value="1°">TURNO BASE: 1° (8AM - 3PM)</option>
-              <option value="2°">TURNO BASE: 2° (3PM - 10PM)</option>
-              <option value="3°">TURNO BASE: 3° (10PM - 8AM)</option>
-            </select>
-            <input type="text" id="new-op-nip" maxlength="6" placeholder="NIP (EJ. 0000)" value="0000" required class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white" />
-            <button type="submit" class="bg-teal-600 text-white font-bold py-2 rounded-xl text-xs uppercase">+ Agregar Empleado</button>
+        <!-- 2. Empleados (Con Edición Directa en Persiana, sin popups) -->
+        <div id="seccion-empleados-admin" class="bg-white p-6 rounded-3xl border border-slate-300 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900 uppercase">2. Personal / Operadores(as) y NIP de Checador</h3>
+            <button type="button" id="btn-cancelar-edit-op" onclick="cancelarEdicionOperador()" class="hidden text-xs font-extrabold bg-amber-200 text-amber-950 px-3 py-1 rounded-lg uppercase">
+              ✖ Cancelar Edición
+            </button>
+          </div>
+
+          <form id="form-operador-admin" onsubmit="guardarOperadorAdmin(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 transition">
+            <input type="hidden" id="edit-op-id" value="" />
+            <div class="sm:col-span-4">
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Nombre del Empleado *</label>
+              <input type="text" id="new-op-nombre" oninput="forzarMayus(this)" placeholder="EJ. ROSARIO" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs force-upper font-bold bg-white" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Turno Asignado (Persiana) *</label>
+              <select id="new-op-turno" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
+                <option value="1°">1° TURNO (8:00 AM - 3:00 PM)</option>
+                <option value="2°">2° TURNO (3:00 PM - 10:00 PM)</option>
+                <option value="3°">3° TURNO (10:00 PM - 8:00 AM)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">NIP Checador *</label>
+              <input type="text" id="new-op-nip" maxlength="6" placeholder="0000" value="0000" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white text-center" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button type="submit" id="btn-submit-op" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase">
+                + Agregar
+              </button>
+            </div>
           </form>
+
           <div id="lista-ops-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl max-h-64 overflow-y-auto bg-slate-50/50"></div>
         </div>
 
@@ -808,6 +819,21 @@
       el.setSelectionRange(start, end);
     }
 
+    // Normaliza cualquier variante ("3", "3°", "3º") a "1°", "2°" o "3°"
+    function normalizarTurno(t) {
+      const s = String(t || '').trim();
+      if (s.startsWith('2')) return '2°';
+      if (s.startsWith('3')) return '3°';
+      return '1°';
+    }
+
+    function obtenerDescripcionTurno(t) {
+      const tn = normalizarTurno(t);
+      if (tn === '2°') return '2° (3:00 PM - 10:00 PM)';
+      if (tn === '3°') return '3° (10:00 PM - 8:00 AM)';
+      return '1° (8:00 AM - 3:00 PM)';
+    }
+
     setInterval(() => {
       const relojEl = document.getElementById('reloj-vivo-checador');
       if (relojEl) {
@@ -833,7 +859,7 @@
 
     function calcularProduccionEsperada(registro, maq) {
       if (!registro.golpes_minuto || registro.golpes_minuto <= 0) return null;
-      const minutosTurno = registro.turno === '3°' ? 600 : 420;
+      const minutosTurno = normalizarTurno(registro.turno) === '3°' ? 600 : 420;
       const usaCav = maq && maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
       const cav = usaCav ? (registro.cavidades_activas || 1) : 1;
       return Math.round(registro.golpes_minuto * minutosTurno * cav);
@@ -877,7 +903,15 @@
       await cargarConfig();
     }
 
-    // ==================== LÓGICA DEL RELOJ CHECADOR ====================
+    // ==================== LÓGICA DEL RELOJ CHECADOR (TOLERANCIA 15 MIN + TURNO NOCTURNO) ====================
+    function onChecadorOperadorChange() {
+      const opId = document.getElementById('checador-operador').value;
+      const op = operadores.find(o => o.id === opId);
+      if (!op) return;
+      const turnoNorm = normalizarTurno(op.turno_asignado);
+      document.getElementById('checador-turno-info').textContent = `TURNO ASIGNADO: ${obtenerDescripcionTurno(turnoNorm)}`;
+    }
+
     async function registrarChecada(tipo) {
       const opId = document.getElementById('checador-operador').value;
       const nipIngresado = document.getElementById('checador-nip').value.trim();
@@ -887,47 +921,67 @@
       if (!op) return;
       if ((op.nip_checador || '0000') !== nipIngresado) {
         resBox.className = 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-rose-50 border-rose-300 text-rose-800';
-        resBox.textContent = '❌ NIP INCORRECTO (EL NIP INICIAL ES 0000).';
+        resBox.textContent = '❌ NIP INCORRECTO.';
         resBox.classList.remove('hidden');
         return;
       }
 
       const ahora = new Date();
-      const fechaHoy = obtenerFechaHoyStr();
-      const turnoBase = op.turno_asignado || '1°';
+      const turnoBase = normalizarTurno(op.turno_asignado);
+      const jornadaActual = obtenerFechaJornada(ahora.toISOString());
       const minActuales = ahora.getHours() * 60 + ahora.getMinutes();
 
       if (tipo === 'entrada') {
-        const abierta = asistencias.find(a => a.operador_id === opId && !a.hora_salida && a.fecha_jornada === fechaHoy);
+        const abierta = asistencias.find(a => a.operador_id === opId && !a.hora_salida && a.fecha_jornada === jornadaActual);
         if (abierta) {
           resBox.className = 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-amber-50 border-amber-300 text-amber-900';
-          resBox.textContent = `⚠️ ${op.nombre} YA TIENE UNA ENTRADA REGISTRADA HOY.`;
+          resBox.textContent = `⚠️ ${op.nombre} YA TIENE UNA ENTRADA REGISTRADA EN ESTE TURNO.`;
           resBox.classList.remove('hidden');
           return;
         }
 
-        let minEntradaOficial = turnoBase === '1°' ? 480 : (turnoBase === '2°' ? 900 : 1320);
-        let diff = minActuales - minEntradaOficial;
-        if (turnoBase === '3°' && minActuales < 480) diff = (minActuales + 1440) - 1320;
-        const retardo = diff > 10 ? diff : 0;
+        // Cálculo exacto de diferencia de entrada por turno
+        let diff = 0;
+        if (turnoBase === '1°') {
+          // 1° Turno entra a las 8:00 AM (480 min)
+          diff = minActuales - 480;
+        } else if (turnoBase === '2°') {
+          // 2° Turno entra a las 3:00 PM (900 min)
+          diff = minActuales - 900;
+        } else {
+          // 3° Turno entra a las 10:00 PM (1320 min) de la noche anterior y sale a las 8:00 AM (480 min)
+          if (minActuales >= 720) {
+            // Checó entre 12:00 PM y 11:59 PM del día que inicia
+            diff = minActuales - 1320;
+          } else {
+            // Checó ya pasada la medianoche (ej. 4:39 AM -> debio entrar 10:00 PM de ayer = +1440 min)
+            diff = (minActuales + 1440) - 1320;
+          }
+        }
+
+        // Tolerancia de 15 minutos
+        const retardo = diff > 15 ? diff : 0;
 
         await db.from('prod_asistencia').insert([{
           operador_id: opId,
-          fecha_jornada: fechaHoy,
+          fecha_jornada: jornadaActual,
           turno: turnoBase,
           hora_entrada: ahora.toISOString(),
           minutos_retardo: retardo
         }]);
 
+        const fmtRet = retardo >= 60 ? `${Math.floor(retardo/60)}H ${retardo%60}M` : `${retardo} MINUTOS`;
+
         resBox.className = retardo > 0
           ? 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-amber-50 border-amber-400 text-amber-900'
           : 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-emerald-50 border-emerald-400 text-emerald-900';
         resBox.textContent = retardo > 0
-          ? `🟡 ENTRADA REGISTRADA (${op.nombre}) — RETARDO DE ${retardo} MINUTOS.`
-          : `🟢 ENTRADA PUNTUAL REGISTRADA (${op.nombre}) — ¡BUEN TURNO!`;
+          ? `🟡 ENTRADA REGISTRADA (${op.nombre} • TURNO ${turnoBase}) — RETARDO DE ${fmtRet}.`
+          : `🟢 ENTRADA PUNTUAL REGISTRADA (${op.nombre} • TURNO ${turnoBase}) — ¡BUEN TURNO!`;
         resBox.classList.remove('hidden');
 
       } else {
+        // MARCAR SALIDA
         const abierta = asistencias.find(a => a.operador_id === opId && !a.hora_salida);
         if (!abierta) {
           resBox.className = 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-rose-50 border-rose-300 text-rose-800';
@@ -936,7 +990,7 @@
           return;
         }
 
-        const tTurno = abierta.turno || turnoBase;
+        const tTurno = normalizarTurno(abierta.turno || turnoBase);
         const minSalidaOficial = tTurno === '1°' ? 900 : (tTurno === '2°' ? 1320 : 480);
         let diffSalida = minActuales - minSalidaOficial;
         if (tTurno === '3°' && minActuales > 1000) diffSalida = (minActuales - 1440) - 480;
@@ -950,16 +1004,16 @@
           minutos_extra: extra
         }).eq('id', abierta.id);
 
-        const llenoHojaHoy = registros.some(r =>
-          obtenerFechaJornada(r.created_at) === fechaHoy &&
+        const llenoHojaJornada = registros.some(r =>
+          obtenerFechaJornada(r.created_at) === abierta.fecha_jornada &&
           (r.operador_id === opId || r.operador_2_id === opId)
         );
 
-        let avisoHoja = !llenoHojaHoy
-          ? ' ⚠️ OJO: AÚN NO HAS LLENADO TU HOJA DE PRODUCCIÓN DE HOY.'
+        let avisoHoja = !llenoHojaJornada
+          ? ' ⚠️ OJO: AÚN NO HAS LLENADO TU HOJA DE PRODUCCIÓN DE ESTE TURNO.'
           : ' ✅ HOJA DE PRODUCCIÓN COMPLETA.';
 
-        resBox.className = !llenoHojaHoy
+        resBox.className = !llenoHojaJornada
           ? 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-amber-100 border-amber-500 text-amber-950'
           : 'rounded-2xl p-4 text-sm font-extrabold uppercase text-center border-2 bg-emerald-50 border-emerald-400 text-emerald-900';
         resBox.textContent = `👋 SALIDA REGISTRADA (${op.nombre}). ${extra > 0 ? `EXTRA: +${extra} MIN.` : ''} ${debidos > 0 ? `SALIDA TEMPRANA: -${debidos} MIN.` : ''}${avisoHoja}`;
@@ -982,20 +1036,24 @@
       const deHoy = asistencias.filter(a => a.fecha_jornada === hoy);
       const tbody = document.getElementById('tabla-asistencia-hoy');
       if (!deHoy.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Sin checadas registradas hoy</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Sin checadas registradas en la jornada de hoy</td></tr>`;
         return;
       }
       tbody.innerHTML = deHoy.map(a => {
         const nombre = obtenerNombreOperador(a.operador_id) || 'EMPLEADO';
         const ent = new Date(a.hora_entrada).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
         const sal = a.hora_salida ? new Date(a.hora_salida).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : '<span class="text-emerald-600">EN TURNO</span>';
+        const retTxt = a.minutos_retardo > 0
+          ? (a.minutos_retardo >= 60 ? `${Math.floor(a.minutos_retardo/60)}H ${a.minutos_retardo%60}M` : `${a.minutos_retardo} MIN`)
+          : '0';
+
         return `
           <tr>
             <td class="p-3 font-extrabold">${nombre}</td>
-            <td class="p-3">${a.turno}</td>
+            <td class="p-3">${normalizarTurno(a.turno)}</td>
             <td class="p-3">${ent}</td>
             <td class="p-3">${sal}</td>
-            <td class="p-3 ${a.minutos_retardo > 0 ? 'text-rose-600' : 'text-slate-400'}">${a.minutos_retardo > 0 ? a.minutos_retardo + ' MIN' : '0'}</td>
+            <td class="p-3 ${a.minutos_retardo > 0 ? 'text-rose-600' : 'text-slate-400'}">${retTxt}</td>
             <td class="p-3 ${a.minutos_debidos > 0 ? 'text-amber-700' : 'text-slate-400'}">${a.minutos_debidos > 0 ? a.minutos_debidos + ' MIN' : '0'}</td>
             <td class="p-3 ${a.minutos_extra > 0 ? 'text-teal-700' : 'text-slate-400'}">${a.minutos_extra > 0 ? '+' + a.minutos_extra + ' MIN' : '0'}</td>
           </tr>
@@ -1024,7 +1082,7 @@
         return `
           <tr class="paper-row uppercase">
             <td class="font-extrabold text-slate-900">${op.nombre}</td>
-            <td class="text-center font-bold">${op.turno_asignado || '1°'}</td>
+            <td class="text-center font-bold">${normalizarTurno(op.turno_asignado)}</td>
             <td class="text-center font-extrabold text-teal-800">${diasUnicos} DÍAS</td>
             <td class="text-center font-bold ${totRetardo > 0 ? 'text-rose-600' : 'text-slate-400'}">${fmtHoras(totRetardo)}</td>
             <td class="text-center font-bold ${totDebidos > 0 ? 'text-amber-700' : 'text-slate-400'}">${fmtHoras(totDebidos)}</td>
@@ -1074,7 +1132,6 @@
       const registrosJornada = registros.filter(r => obtenerFechaJornada(r.created_at) === fechaSel);
       const horaActual = new Date().getHours();
 
-      // 1. Renderizar los Botones Elegantes de la Izquierda
       const colBotones = document.getElementById('monitor-botones-maquinas');
       colBotones.innerHTML = maquinas.map(m => {
         const esActivaBtn = m.id === monitorMaquinaSeleccionadaId;
@@ -1110,7 +1167,6 @@
         `;
       }).join('');
 
-      // 2. Renderizar el Panel en Grande de la Derecha para la Máquina Seleccionada
       const maqSel = maquinas.find(m => m.id === monitorMaquinaSeleccionadaId);
       const panelDetalle = document.getElementById('monitor-detalle-maquina');
       if (!maqSel) return;
@@ -1118,7 +1174,7 @@
       const ordenTurno = { '3°': 1, '1°': 2, '2°': 3 };
       const filasMaqSel = registrosJornada
         .filter(r => r.maquina_id === maqSel.id)
-        .sort((a, b) => (ordenTurno[a.turno] || 9) - (ordenTurno[b.turno] || 9));
+        .sort((a, b) => (ordenTurno[normalizarTurno(a.turno)] || 9) - (ordenTurno[normalizarTurno(b.turno)] || 9));
 
       const incActiva = incidencias.find(i => i.maquina_id === maqSel.id && !i.resuelto);
 
@@ -1146,7 +1202,7 @@
           </div>`;
       }
 
-      const tieneTurnoNoche = filasMaqSel.some(f => f.turno === '3°');
+      const tieneTurnoNoche = filasMaqSel.some(f => normalizarTurno(f.turno) === '3°');
       const alertaOmision = (esHoy && horaActual >= 8 && maqSel.estado_actual === 'activa' && !tieneTurnoNoche)
         ? `<div class="bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold px-4 py-2.5 rounded-2xl uppercase">
              ⏳ AVISO: EL TURNO NOCTURNO (3°) AÚN NO HA LLENADO SU HOJA DE PRODUCCIÓN
@@ -1197,7 +1253,7 @@
                 <div class="p-4 md:p-5 rounded-2xl border-2 border-slate-200 bg-white space-y-2.5 uppercase">
                   <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                     <div class="flex items-center gap-2">
-                      <span class="bg-slate-900 text-white text-xs font-extrabold px-3 py-1 rounded-lg">TURNO ${f.turno}</span>
+                      <span class="bg-slate-900 text-white text-xs font-extrabold px-3 py-1 rounded-lg">TURNO ${normalizarTurno(f.turno)}</span>
                       <span class="text-xs font-bold text-slate-500">${new Date(f.created_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                     <span class="text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg">👷 ${op1}${op2}</span>
@@ -1309,7 +1365,7 @@
         return `
           <tr class="paper-row uppercase">
             <td class="font-bold">${new Date(r.created_at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}</td>
-            <td class="font-extrabold text-center">${r.turno}</td>
+            <td class="font-extrabold text-center">${normalizarTurno(r.turno)}</td>
             <td class="font-extrabold">${r.envase_nombre || '-'}</td>
             <td>${r.tamano_nombre || ''} ${r.rosca_nombre || ''}</td>
             <td>${r.material_nombre || ''} • ${r.color_nombre || ''}</td>
@@ -1349,7 +1405,7 @@
             <td class="font-extrabold text-teal-900">${r.envase_nombre || '-'}</td>
             <td>${r.tamano_nombre || ''} ${r.rosca_nombre || ''}</td>
             <td>${r.material_nombre || ''} • ${r.color_nombre || ''}</td>
-            <td class="text-center font-bold">${r.turno}</td>
+            <td class="text-center font-bold">${normalizarTurno(r.turno)}</td>
             <td class="font-extrabold text-teal-800">${(r.piezas_calculadas || 0).toLocaleString()}</td>
             <td class="font-bold">${r.kilos_totales || 0} KG</td>
             <td>${op1}${op2}</td>
@@ -1368,7 +1424,7 @@
         r.rosca_nombre || '',
         r.material_nombre || '',
         r.color_nombre || '',
-        r.turno || '',
+        normalizarTurno(r.turno),
         r.cavidades_activas || '',
         r.golpes_minuto || '',
         r.piezas_calculadas || 0,
@@ -1452,7 +1508,7 @@
       const op2 = r.operador_2_id ? ` + ${obtenerNombreOperador(r.operador_2_id)}` : '';
 
       document.getElementById('ver-obs-titulo').textContent = `${maqNombre.toUpperCase()} • ${(r.envase_nombre || '').toUpperCase()}`;
-      document.getElementById('ver-obs-subtitulo').textContent = `${fecha.toUpperCase()} • TURNO ${r.turno} • OP: ${op1}${op2}`;
+      document.getElementById('ver-obs-subtitulo').textContent = `${fecha.toUpperCase()} • TURNO ${normalizarTurno(r.turno)} • OP: ${op1}${op2}`;
       document.getElementById('ver-obs-contenido').textContent = r.observaciones.toUpperCase();
 
       document.getElementById('modal-ver-obs').classList.remove('hidden');
@@ -1646,7 +1702,12 @@
       const opcionesOps = operadores.map(o => `<option value="${o.id}">${o.nombre.toUpperCase()}</option>`).join('');
       document.getElementById('reg-operador').innerHTML = opcionesOps;
       document.getElementById('reg-operador-2').innerHTML = `<option value="">-- NINGUNO --</option>` + opcionesOps;
-      document.getElementById('checador-operador').innerHTML = opcionesOps;
+
+      const selChecador = document.getElementById('checador-operador');
+      const prevChecador = selChecador.value;
+      selChecador.innerHTML = opcionesOps;
+      if (prevChecador && operadores.some(o => o.id === prevChecador)) selChecador.value = prevChecador;
+      onChecadorOperadorChange();
 
       onMaquinaChange();
     }
@@ -1718,7 +1779,7 @@
       const cavidades = usaCav ? (parseInt(document.getElementById('reg-cavidades').value) || 1) : 1;
 
       if (golpes > 0 && !cantidadEditadaManualmente) {
-        const minutosTurno = turno === '3°' ? 600 : 420;
+        const minutosTurno = normalizarTurno(turno) === '3°' ? 600 : 420;
         const cantidadTeorica = Math.round(golpes * minutosTurno * cavidades);
         document.getElementById('reg-cantidad').value = cantidadTeorica;
       }
@@ -1780,7 +1841,7 @@
 
       const golpes = parseFloat(document.getElementById('reg-golpes').value) || 0;
       const cantidad = parseInt(document.getElementById('reg-cantidad').value) || 0;
-      const turno = document.getElementById('reg-turno').value;
+      const turno = normalizarTurno(document.getElementById('reg-turno').value);
       const cavidades = usaCav ? (parseInt(document.getElementById('reg-cavidades').value) || 1) : 1;
 
       if (golpes > 0 && cantidad > 0) {
@@ -1829,13 +1890,11 @@
       return limpio;
     }
 
-    // Construye el timestamp respetando la fecha elegida por el operador (para cargar días pasados)
     function construirFechaRegistroISO(fechaStr, turno) {
       const hoyStr = obtenerFechaHoyStr();
       if (!fechaStr || fechaStr === hoyStr) {
         return new Date().toISOString();
       }
-      // Si eligió una fecha pasada, le ponemos una hora acorde al turno elegido para que cuadre en la jornada de ese día
       const horaTurno = turno === '3°' ? '06:30:00' : (turno === '1°' ? '14:30:00' : '21:30:00');
       return new Date(`${fechaStr}T${horaTurno}`).toISOString();
     }
@@ -1857,7 +1916,7 @@
       const cantidadVal = parseInt(document.getElementById('reg-cantidad').value) || 0;
       const kilosVal = parseFloat(document.getElementById('reg-kilos').value) || 0;
       const op2Val = document.getElementById('reg-operador-2').value || null;
-      const turnoVal = document.getElementById('reg-turno').value.toUpperCase();
+      const turnoVal = normalizarTurno(document.getElementById('reg-turno').value);
       const fechaElegida = document.getElementById('reg-fecha').value;
 
       const payload = {
@@ -1907,7 +1966,7 @@
       document.getElementById('reg-rosca').value = (r.rosca_nombre || '').toUpperCase();
       document.getElementById('reg-material').value = (r.material_nombre || '').toUpperCase();
       document.getElementById('reg-color').value = (r.color_nombre || '').toUpperCase();
-      document.getElementById('reg-turno').value = r.turno;
+      document.getElementById('reg-turno').value = normalizarTurno(r.turno);
       if (r.cavidades_activas) document.getElementById('reg-cavidades').value = r.cavidades_activas;
       document.getElementById('reg-golpes').value = r.golpes_minuto || '';
       document.getElementById('reg-cantidad').value = r.piezas_calculadas || '';
@@ -2007,7 +2066,7 @@
             <td><span class="bg-teal-100 text-teal-900 px-1 py-0.5 rounded font-extrabold">${(r.rosca_nombre || '-').toUpperCase()}</span></td>
             <td class="font-semibold truncate">${(r.material_nombre || '-').toUpperCase()}</td>
             <td class="font-bold truncate">${(r.color_nombre || '-').toUpperCase()}</td>
-            <td class="font-extrabold text-center">${(r.turno || '').toUpperCase()}</td>
+            <td class="font-extrabold text-center">${normalizarTurno(r.turno)}</td>
             ${cavCell}
             <td class="font-semibold text-center">${r.golpes_minuto || '-'}</td>
             <td class="font-extrabold text-teal-800 text-center">${(r.piezas_calculadas || 0).toLocaleString()}</td>
@@ -2152,28 +2211,60 @@
       await cargarCatalogos();
     }
 
-    async function crearOperadorCompleto(e) {
-      e.preventDefault();
-      const { error } = await db.from('prod_operadores').insert([{
-        nombre: document.getElementById('new-op-nombre').value.trim().toUpperCase(),
-        turno_asignado: document.getElementById('new-op-turno').value,
-        nip_checador: document.getElementById('new-op-nip').value.trim() || '0000'
-      }]);
-      if (error) { alert('ERROR: ' + error.message); return; }
-      e.target.reset();
-      await cargarCatalogos();
+    // ==================== EDICIÓN DE EMPLEADOS DIRECTO EN EL FORMULARIO CON PERSIANA ====================
+    function seleccionarOperadorParaEditar(id) {
+      const op = operadores.find(o => o.id === id);
+      if (!op) return;
+
+      document.getElementById('edit-op-id').value = op.id;
+      document.getElementById('new-op-nombre').value = op.nombre.toUpperCase();
+      document.getElementById('new-op-turno').value = normalizarTurno(op.turno_asignado);
+      document.getElementById('new-op-nip').value = op.nip_checador || '0000';
+
+      const formEl = document.getElementById('form-operador-admin');
+      formEl.classList.remove('bg-slate-50', 'border-slate-200');
+      formEl.classList.add('bg-amber-50', 'border-amber-400');
+
+      const btnSubmit = document.getElementById('btn-submit-op');
+      btnSubmit.textContent = '💾 Actualizar';
+      btnSubmit.className = 'w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs uppercase';
+
+      document.getElementById('btn-cancelar-edit-op').classList.remove('hidden');
+      document.getElementById('seccion-empleados-admin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('new-op-nombre').focus();
     }
 
-    async function editarOperadorAdmin(id, nombreAct, turnoAct, nipAct) {
-      const nuevoNombre = prompt('NOMBRE DEL EMPLEADO:', nombreAct);
-      if (!nuevoNombre) return;
-      const nuevoTurno = prompt('TURNO BASE (1°, 2° o 3°):', turnoAct || '1°') || '1°';
-      const nuevoNip = prompt('NIP CHECADOR (4 DÍGITOS):', nipAct || '0000') || '0000';
-      await db.from('prod_operadores').update({
-        nombre: nuevoNombre.trim().toUpperCase(),
-        turno_asignado: nuevoTurno.trim(),
-        nip_checador: nuevoNip.trim()
-      }).eq('id', id);
+    function cancelarEdicionOperador() {
+      document.getElementById('edit-op-id').value = '';
+      document.getElementById('form-operador-admin').reset();
+      document.getElementById('new-op-nip').value = '0000';
+
+      const formEl = document.getElementById('form-operador-admin');
+      formEl.classList.add('bg-slate-50', 'border-slate-200');
+      formEl.classList.remove('bg-amber-50', 'border-amber-400');
+
+      const btnSubmit = document.getElementById('btn-submit-op');
+      btnSubmit.textContent = '+ Agregar';
+      btnSubmit.className = 'w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase';
+
+      document.getElementById('btn-cancelar-edit-op').classList.add('hidden');
+    }
+
+    async function guardarOperadorAdmin(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-op-id').value;
+      const payload = {
+        nombre: document.getElementById('new-op-nombre').value.trim().toUpperCase(),
+        turno_asignado: normalizarTurno(document.getElementById('new-op-turno').value),
+        nip_checador: document.getElementById('new-op-nip').value.trim() || '0000'
+      };
+
+      const { error } = editId
+        ? await db.from('prod_operadores').update(payload).eq('id', editId)
+        : await db.from('prod_operadores').insert([payload]);
+
+      if (error) { alert('ERROR: ' + error.message); return; }
+      cancelarEdicionOperador();
       await cargarCatalogos();
     }
 
@@ -2192,19 +2283,22 @@
       `).join('');
 
       const contOps = document.getElementById('lista-ops-items');
-      contOps.innerHTML = operadores.map(o => `
-        <div class="flex items-center justify-between px-3 py-2.5 hover:bg-white transition gap-2">
-          <div>
-            <span class="font-extrabold text-xs text-slate-900 uppercase">${o.nombre}</span>
-            <span class="ml-2 text-[11px] bg-teal-100 text-teal-900 font-bold px-2 py-0.5 rounded">TURNO ${o.turno_asignado || '1°'}</span>
-            <span class="ml-1 text-[11px] bg-slate-200 text-slate-700 font-mono px-2 py-0.5 rounded">NIP: ${o.nip_checador || '0000'}</span>
+      contOps.innerHTML = operadores.map(o => {
+        const turnoNorm = normalizarTurno(o.turno_asignado);
+        return `
+          <div class="flex items-center justify-between px-3 py-2.5 hover:bg-white transition gap-2">
+            <div>
+              <span class="font-extrabold text-xs text-slate-900 uppercase">${o.nombre}</span>
+              <span class="ml-2 text-[11px] bg-teal-100 text-teal-900 font-bold px-2 py-0.5 rounded">TURNO ${turnoNorm}</span>
+              <span class="ml-1 text-[11px] bg-slate-200 text-slate-700 font-mono px-2 py-0.5 rounded">NIP: ${o.nip_checador || '0000'}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="seleccionarOperadorParaEditar('${o.id}')" class="text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2 py-0.5 rounded uppercase">Editar</button>
+              <button type="button" onclick="borrarItemCatalogo('prod_operadores', '${o.id}', true)" class="text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2 py-0.5 rounded uppercase">Borrar</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="editarOperadorAdmin('${o.id}', '${o.nombre}', '${o.turno_asignado || '1°'}', '${o.nip_checador || '0000'}')" class="text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2 py-0.5 rounded uppercase">Editar</button>
-            <button type="button" onclick="borrarItemCatalogo('prod_operadores', '${o.id}', true)" class="text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2 py-0.5 rounded uppercase">Borrar</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       renderListaEditable('lista-env-items', envases, 'prod_envases', false);
       renderListaEditable('lista-tam-items', tamanos, 'prod_tamanos', true);
