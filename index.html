@@ -3,175 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HERBAPLATIC | Control de Producción en Vivo</title>
+  <title>HERBAPLATIC | Control de Producción</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-    .tab-active { background-color: #0f172a; color: #ffffff; }
-    .tab-inactive { background-color: #ffffff; color: #475569; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F4F6F9; color: #1E293B; }
+    .brand-header { background: linear-gradient(135deg, #0B2545 0%, #13315C 100%); }
+    .machine-stage { background-color: #FFFFFF; }
+    .tab-active { background-color: #0D9488; color: #FFFFFF; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35); }
+    .tab-inactive { color: #CBD5E1; }
+    .tab-inactive:hover { color: #FFFFFF; }
+    select, input { transition: all 0.2s ease; }
   </style>
 </head>
-<body class="text-slate-800 pb-16">
+<body class="pb-20">
 
   <!-- Barra Superior -->
-  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg text-lg tracking-tight">
+  <header class="brand-header text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="bg-teal-500 text-white font-extrabold w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-inner">
           HP
         </div>
         <div>
-          <h1 class="font-bold text-lg leading-tight">HERBAPLATIC</h1>
-          <p class="text-xs text-slate-400 flex items-center gap-1.5">
-            <span id="realtime-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="realtime-status">Conectado en tiempo real</span>
+          <h1 class="font-extrabold text-lg tracking-wide leading-none">HERBAPLATIC</h1>
+          <p class="text-xs text-teal-300 flex items-center gap-1.5 mt-1 font-medium">
+            <span id="realtime-dot" class="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            <span id="realtime-status">En vivo • Tiempo real</span>
           </p>
         </div>
       </div>
 
-      <!-- Navegación de 3 vistas -->
-      <nav class="flex bg-slate-800 p-1 rounded-xl gap-1">
-        <button onclick="switchTab('planta')" id="btn-tab-planta" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold transition">
-          🏭 Captura en Planta
+      <!-- Pestañas -->
+      <nav class="flex bg-slate-900/40 p-1 rounded-xl gap-1 backdrop-blur-sm">
+        <button onclick="switchTab('planta')" id="btn-tab-planta" class="tab-active px-4 py-2 rounded-lg text-sm font-bold transition">
+          Hoja de Producción
         </button>
         <button onclick="switchTab('monitor')" id="btn-tab-monitor" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">
-          📊 Monitor Gerencia
+          Monitor Gerencia
         </button>
         <button onclick="switchTab('admin')" id="btn-tab-admin" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">
-          ⚙️ Admin
+          Configuración
         </button>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 mt-6">
+  <main class="max-w-6xl mx-auto px-5 mt-8">
 
-    <!-- ==================== VISTA 1: CAPTURA EN PLANTA ==================== -->
-    <section id="view-planta" class="space-y-6">
-      
-      <!-- Tarjetas de estado rápido de máquinas -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold text-slate-800">1. Selecciona la Máquina</h2>
-          <span class="text-xs text-slate-500">Toca una tarjeta para capturar o cambiar su estado</span>
-        </div>
-        <div id="maquinas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Se llena dinámicamente -->
-        </div>
+    <!-- ==================== VISTA 1: HOJA DE PRODUCCIÓN ==================== -->
+    <section id="view-planta" class="space-y-8">
+
+      <!-- Aviso si aún no hay máquinas registradas -->
+      <div id="empty-maquinas-alert" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-8 text-center space-y-3">
+        <h2 class="text-xl font-extrabold text-amber-900">Aún no hay máquinas dadas de alta</h2>
+        <p class="text-sm text-amber-800 max-w-lg mx-auto">
+          Ve a la pestaña <b>Configuración</b> (PIN: 1234) para registrar tus 5 máquinas (Inyección, Soplado Clásico Parker/Akei y Soplado de Preforma) junto con el nombre de su foto `.jpeg`.
+        </p>
+        <button onclick="switchTab('admin')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">
+          Ir a Configuración
+        </button>
       </div>
 
-      <!-- Formulario de Captura -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
-          <div>
-            <h2 id="form-title" class="text-xl font-bold text-slate-900">2. Nuevo Registro de Producción</h2>
-            <p class="text-sm text-slate-500">Los campos con cálculo automático se llenan solos al poner los kilos.</p>
+      <!-- TARJETA PRINCIPAL: SELECTOR IZQUIERDA + IMAGEN GRANDE DERECHA -->
+      <div id="captura-card" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          
+          <!-- Columna Izquierda: Selector de Máquina y Estado -->
+          <div class="lg:col-span-6 p-6 md:p-8 flex flex-col justify-between bg-white border-b lg:border-b-0 lg:border-r border-slate-100">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-teal-600">Paso 1 • Selección de Equipo</span>
+                <span id="badge-tipo-maquina" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">-</span>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">¿Qué máquina vas a registrar?</label>
+                <select id="reg-maquina" onchange="onMaquinaChange()" class="w-full rounded-2xl border-2 border-slate-200 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 p-4 text-lg font-extrabold text-slate-900 bg-slate-50/70 cursor-pointer">
+                </select>
+              </div>
+
+              <!-- Estado actual de la máquina -->
+              <div class="pt-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Estado actual del equipo</label>
+                <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                  <div id="estado-actual-badge" class="font-bold text-sm text-emerald-700 flex items-center gap-2">
+                    🟢 Trabajando normal
+                  </div>
+                  <button type="button" onclick="abrirModalEstadoActual()" class="text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl transition">
+                    Reportar Falla / Paro
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+              <span id="info-cavidades-wrapper">Capacidad del molde: <strong id="info-cavidades-max" class="text-slate-700">4 cavidades</strong></span>
+              <span id="fecha-actual-label" class="font-medium capitalize"></span>
+            </div>
           </div>
-          <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-sm bg-amber-100 text-amber-800 font-semibold px-3 py-1.5 rounded-lg">
-            Cancelar edición
-          </button>
+
+          <!-- Columna Derecha: Imagen en Grande de la Máquina (Fondo Blanco Puro) -->
+          <div class="lg:col-span-6 machine-stage p-6 md:p-8 flex flex-col items-center justify-center min-h-[270px] relative">
+            <img id="maquina-imagen-preview" src="" alt="Máquina seleccionada"
+                 onerror="this.style.display='none'; document.getElementById('maquina-imagen-fallback').classList.remove('hidden');"
+                 onload="this.style.display='block'; document.getElementById('maquina-imagen-fallback').classList.add('hidden');"
+                 class="max-h-64 w-auto object-contain transition-all duration-300" />
+            
+            <!-- Respaldo visual si aún no subes la imagen -->
+            <div id="maquina-imagen-fallback" class="hidden text-center p-6">
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-3xl mb-2">🏭</div>
+              <p class="text-xs font-semibold text-slate-500" id="fallback-nombre-archivo">Sube tu imagen a GitHub</p>
+            </div>
+          </div>
+
         </div>
 
-        <form id="registro-form" onsubmit="guardarRegistro(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- PARTE INFERIOR: FORMULARIO LIMPIO TIPO HOJA ELEGANTE -->
+        <form id="registro-form" onsubmit="guardarRegistro(event)" class="p-6 md:p-8 bg-slate-50/40 border-t border-slate-200/80 space-y-6">
           <input type="hidden" id="edit-registro-id" value="" />
 
-          <!-- Máquina -->
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Máquina *</label>
-            <select id="reg-maquina" onchange="onMaquinaChange()" required class="w-full rounded-xl border-slate-300 border p-3 text-base font-semibold bg-slate-50 focus:ring-2 focus:ring-emerald-500">
-            </select>
-          </div>
-
-          <!-- Operador -->
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Operador(a) *</label>
-            <select id="reg-operador" required class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500">
-            </select>
-          </div>
-
-          <!-- Turno -->
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Turno *</label>
-            <select id="reg-turno" required class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500">
-              <option value="1° Turno (Mañana)">1° Turno (Mañana)</option>
-              <option value="2° Turno (Tarde)">2° Turno (Tarde)</option>
-              <option value="3° Turno (Noche)">3° Turno (Noche)</option>
-            </select>
-          </div>
-
-          <!-- Producto / Rosca / Material -->
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Producto / Rosca / Material *</label>
-            <select id="reg-producto" onchange="calcularPiezas()" required class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500">
-            </select>
-          </div>
-
-          <!-- Cavidades Activas -->
-          <div id="box-cavidades">
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">
-              Cavidades Trabajando <span id="hint-cavidades" class="text-emerald-600 font-normal"></span>
-            </label>
-            <input type="number" id="reg-cavidades" min="1" max="32" value="4" required class="w-full rounded-xl border-slate-300 border p-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <!-- Golpes por minuto -->
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Golpes / Minuto</label>
-            <input type="number" step="0.01" id="reg-golpes" placeholder="Ej. 1.80" class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <!-- Kilos producidos -->
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kilos Totales (kg) *</label>
-            <input type="number" step="0.01" id="reg-kilos" oninput="calcularPiezas()" placeholder="Ej. 72.5" required class="w-full rounded-xl border-emerald-400 border-2 p-3 text-lg font-extrabold bg-emerald-50/40 focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <!-- Piezas Calculadas -->
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Piezas Calculadas (aprox.)</label>
-            <input type="number" id="reg-piezas" placeholder="Auto" class="w-full rounded-xl border-slate-200 border p-3 text-lg font-extrabold text-slate-700 bg-slate-100" />
-          </div>
-
-          <!-- Observaciones -->
-          <div class="md:col-span-2 lg:col-span-3">
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observaciones / Incidencias del turno</label>
-            <input type="text" id="reg-obs" placeholder="Ej. 1 cavidad cancelada, cambio de pigmento, sin novedad..." class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <!-- Botón Guardar -->
-          <div class="flex items-end">
-            <button type="submit" id="btn-submit-reg" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl text-base shadow-md transition active:scale-95">
-              💾 Guardar Registro
+          <div class="flex items-center justify-between">
+            <span id="form-title" class="text-xs font-extrabold uppercase tracking-widest text-teal-600">Paso 2 • Datos de la Hoja de Producción</span>
+            <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-lg">
+              Cancelar edición
             </button>
+          </div>
+
+          <!-- Fila 1: Puros desplegables principales -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Operador(a) *</label>
+              <select id="reg-operador" required class="w-full rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 p-3.5 text-base font-semibold bg-white">
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Turno *</label>
+              <select id="reg-turno" required class="w-full rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 p-3.5 text-base font-semibold bg-white">
+                <option value="1° Turno (Mañana)">1° Turno (Mañana)</option>
+                <option value="2° Turno (Tarde)">2° Turno (Tarde)</option>
+                <option value="3° Turno (Noche)">3° Turno (Noche)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Producto / Rosca / Material *</label>
+              <select id="reg-producto" onchange="calcularPiezas()" required class="w-full rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 p-3.5 text-base font-semibold bg-white">
+              </select>
+            </div>
+          </div>
+
+          <!-- Fila 2: Cavidades (condicional), Golpes, Kilos y Piezas -->
+          <div id="fila-metricas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div id="campo-cavidades-box">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Cavidades Trabajando *</label>
+              <select id="reg-cavidades" class="w-full rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 p-3.5 text-base font-bold bg-white">
+                <option value="1">1 cavidad</option>
+                <option value="2">2 cavidades</option>
+                <option value="3">3 cavidades</option>
+                <option value="4" selected>4 cavidades</option>
+                <option value="6">6 cavidades</option>
+                <option value="8">8 cavidades</option>
+                <option value="12">12 cavidades</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Golpes por Minuto</label>
+              <input type="number" step="0.01" id="reg-golpes" placeholder="Ej. 1.80" class="w-full rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 p-3.5 text-base font-semibold bg-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-teal-700 mb-2">Kilos Producidos (kg) *</label>
+              <input type="number" step="0.01" id="reg-kilos" oninput="calcularPiezas()" placeholder="Ej. 72.5" required class="w-full rounded-xl border-2 border-teal-500 focus:ring-4 focus:ring-teal-500/15 p-3.5 text-lg font-extrabold text-slate-900 bg-teal-50/30" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Piezas Calculadas</label>
+              <input type="number" id="reg-piezas" placeholder="Automático" class="w-full rounded-xl border border-slate-200 p-3.5 text-lg font-extrabold text-teal-800 bg-slate-100/80" />
+            </div>
+          </div>
+
+          <!-- Fila 3: Observaciones + Botón Guardar -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+            <div class="lg:col-span-8">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Observaciones (Opcional)</label>
+              <input type="text" id="reg-obs" placeholder="Ej. 1 cavidad cancelada, cambio de color, sin novedad..." class="w-full rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 p-3.5 text-base bg-white" />
+            </div>
+
+            <div class="lg:col-span-4 flex items-end">
+              <button type="submit" id="btn-submit-reg" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-4 px-6 rounded-xl text-base shadow-md shadow-teal-600/20 transition">
+                Guardar en Hoja Digital
+              </button>
+            </div>
           </div>
         </form>
       </div>
 
-      <!-- Bitácora del día en tiempo real -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+      <!-- TABLA DE REGISTROS RECIENTES -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-bold text-lg text-slate-900">Registros Recientes (Tiempo Real)</h3>
-            <p class="text-xs text-slate-500">Se muestra la hora exacta de captura y última edición</p>
+            <h3 class="font-bold text-base text-slate-900">Bitácora del Día (Actualización en Vivo)</h3>
+            <p class="text-xs text-slate-400">Incluye hora exacta de captura y edición</p>
           </div>
-          <span id="contador-hoy" class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">0 registros hoy</span>
+          <span id="contador-hoy" class="bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold px-3.5 py-1.5 rounded-full">0 registros hoy</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="bg-slate-50 text-slate-600 uppercase text-xs border-b border-slate-200">
-                <th class="p-3">Hora</th>
-                <th class="p-3">Máquina</th>
-                <th class="p-3">Producto / Rosca</th>
-                <th class="p-3">Cavidades</th>
-                <th class="p-3">Kilos</th>
-                <th class="p-3">Piezas</th>
-                <th class="p-3">Golpes/m</th>
-                <th class="p-3">Operador</th>
-                <th class="p-3">Observaciones</th>
-                <th class="p-3 text-right">Acción</th>
+              <tr class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                <th class="p-4">Hora</th>
+                <th class="p-4">Máquina</th>
+                <th class="p-4">Producto / Rosca</th>
+                <th class="p-4">Cavidades</th>
+                <th class="p-4">Kilos</th>
+                <th class="p-4">Piezas</th>
+                <th class="p-4">Golpes/m</th>
+                <th class="p-4">Operador</th>
+                <th class="p-4">Observaciones</th>
+                <th class="p-4 text-right">Editar</th>
               </tr>
             </thead>
             <tbody id="tabla-registros" class="divide-y divide-slate-100">
@@ -181,145 +235,159 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 2: MONITOR EN VIVO (GERENCIA) ==================== -->
+    <!-- ==================== VISTA 2: MONITOR GERENCIA ==================== -->
     <section id="view-monitor" class="hidden space-y-6">
-      
-      <!-- KPIs Principales -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-bold uppercase text-slate-400">Kilos Producidos Hoy</p>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-bold uppercase text-slate-400">Kilos Hoy</p>
           <p id="kpi-kilos-hoy" class="text-3xl font-extrabold text-slate-900 mt-1">0 kg</p>
         </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-bold uppercase text-slate-400">Piezas Totales Hoy</p>
-          <p id="kpi-piezas-hoy" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-bold uppercase text-slate-400">Piezas Hoy</p>
+          <p id="kpi-piezas-hoy" class="text-3xl font-extrabold text-teal-600 mt-1">0</p>
         </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-bold uppercase text-slate-400">Este Mes vs Mes Pasado</p>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-bold uppercase text-slate-400">Este Mes vs Anterior</p>
           <p id="kpi-mes-actual" class="text-2xl font-extrabold text-slate-900 mt-1">0 kg</p>
           <p id="kpi-mes-anterior" class="text-xs text-slate-500 mt-0.5">Mes pasado: 0 kg</p>
         </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-bold uppercase text-slate-400">Alertas / Fallas Activas</p>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-xs font-bold uppercase text-slate-400">Fallas / Paros Activos</p>
           <p id="kpi-alertas" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
         </div>
       </div>
 
-      <!-- Alertas de Máquinas e Historial de Problemas -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-lg text-slate-900 mb-3">🚨 Historial de Fallas y Paros</h3>
-          <div id="lista-incidencias" class="space-y-3 max-h-96 overflow-y-auto">
-          </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h3 class="font-bold text-base text-slate-900 mb-4">Historial de Fallas y Paros</h3>
+          <div id="lista-incidencias" class="space-y-3 max-h-96 overflow-y-auto"></div>
         </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-lg text-slate-900 mb-3">📈 Producción por Máquina (Mes Actual vs Anterior)</h3>
-          <div id="resumen-maquinas-mes" class="space-y-4">
-          </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h3 class="font-bold text-base text-slate-900 mb-4">Producción por Máquina (Mes Actual vs Anterior)</h3>
+          <div id="resumen-maquinas-mes" class="space-y-3"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: ADMINISTRACIÓN ==================== -->
+    <!-- ==================== VISTA 3: CONFIGURACIÓN (ADMIN) ==================== -->
     <section id="view-admin" class="hidden space-y-6">
-      <div id="admin-lock" class="max-w-md mx-auto bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-4">
-        <h2 class="text-xl font-bold text-slate-900">Acceso Administrador</h2>
-        <p class="text-sm text-slate-500">Ingresa el PIN de gerencia para configurar máquinas, roscas o moldes (PIN inicial: <b>1234</b>)</p>
+      <div id="admin-lock" class="max-w-md mx-auto bg-white p-8 rounded-3xl border border-slate-200 shadow-xs text-center space-y-4">
+        <h2 class="text-xl font-extrabold text-slate-900">Acceso Administrador</h2>
+        <p class="text-sm text-slate-500">Ingresa el PIN para configurar máquinas, roscas o moldes (PIN inicial: <b>1234</b>)</p>
         <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" class="w-40 mx-auto text-center text-2xl tracking-widest border border-slate-300 rounded-xl p-3 font-bold" />
         <div>
-          <button onclick="desbloquearAdmin()" class="bg-slate-900 text-white font-bold px-6 py-2.5 rounded-xl">Entrar</button>
+          <button onclick="desbloquearAdmin()" class="bg-slate-900 text-white font-bold px-8 py-3 rounded-xl">Entrar</button>
         </div>
       </div>
 
-      <div id="admin-panel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div id="admin-panel" class="hidden space-y-6">
         
-        <!-- Alta de Máquina -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="font-bold text-lg text-slate-900">➕ Agregar Nueva Máquina</h3>
-          <form onsubmit="crearMaquina(event)" class="space-y-3">
-            <div>
-              <label class="text-xs font-bold uppercase text-slate-600">Nombre de Máquina</label>
-              <input type="text" id="new-maq-nombre" placeholder="Ej. Inyección 3 (Tapa)" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+        <!-- Gestión de Máquinas -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="font-extrabold text-lg text-slate-900">1. Catálogo de Máquinas de la Planta</h3>
+            <p class="text-xs text-slate-500">Da de alta las 2 de Inyección, las 2 de Soplado Clásico (Parker / Akei) y la de Soplado de Preforma.</p>
+          </div>
+
+          <form onsubmit="crearMaquina(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+            <div class="md:col-span-3">
+              <label class="text-xs font-bold uppercase text-slate-500">Nombre de Máquina *</label>
+              <input type="text" id="new-maq-nombre" placeholder="Ej. Parker / Inyección 1" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white" />
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="text-xs font-bold uppercase text-slate-600">Tipo</label>
-                <select id="new-maq-tipo" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1">
-                  <option value="Inyección">Inyección (Preforma/Tapa)</option>
-                  <option value="Soplado">Soplado (Envase)</option>
-                </select>
-              </div>
-              <div>
-                <label class="text-xs font-bold uppercase text-slate-600">Cavidades del Molde</label>
-                <input type="number" id="new-maq-cav" value="4" min="1" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
-              </div>
+
+            <div class="md:col-span-3">
+              <label class="text-xs font-bold uppercase text-slate-500">Tipo de Proceso *</label>
+              <select id="new-maq-tipo" onchange="onTipoMaquinaAdminChange()" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white">
+                <option value="Inyección">Inyección (Preforma / Tapa)</option>
+                <option value="Soplado de Preforma">Soplado de Preforma</option>
+                <option value="Soplado Clásico">Soplado Clásico (Parker / Akei)</option>
+              </select>
             </div>
-            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Guardar Máquina</button>
+
+            <div class="md:col-span-2" id="admin-cav-box">
+              <label class="text-xs font-bold uppercase text-slate-500">Cavidades Máx.</label>
+              <input type="number" id="new-maq-cav" value="4" min="1" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="text-xs font-bold uppercase text-slate-500">Archivo Foto (.jpeg)</label>
+              <input type="text" id="new-maq-img" placeholder="parker.jpeg" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1 bg-white" />
+            </div>
+
+            <div class="md:col-span-2">
+              <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl">
+                + Agregar
+              </button>
+            </div>
           </form>
+
+          <!-- Lista de máquinas dadas de alta -->
+          <div id="admin-lista-maquinas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- Alta de Rosca -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="font-bold text-lg text-slate-900">🔩 Agregar Tipo de Rosca</h3>
-          <form onsubmit="crearRosca(event)" class="space-y-3">
-            <div>
-              <label class="text-xs font-bold uppercase text-slate-600">Medida / Código de Rosca</label>
-              <input type="text" id="new-rosca-nombre" placeholder="Ej. R28, R30, R38, PCO 1881" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
-            </div>
-            <div id="lista-roscas-badges" class="flex flex-wrap gap-2 pt-1"></div>
-            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Agregar Rosca</button>
-          </form>
-        </div>
+        <!-- Otras configuraciones: Roscas, Productos, Operadores -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Alta de Rosca -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <h3 class="font-bold text-base text-slate-900">2. Tipos de Rosca</h3>
+            <form onsubmit="crearRosca(event)" class="space-y-3">
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-500">Código de Rosca</label>
+                <input type="text" id="new-rosca-nombre" placeholder="Ej. R28, R30, R38" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+              </div>
+              <div id="lista-roscas-badges" class="flex flex-wrap gap-2 pt-1"></div>
+              <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Agregar Rosca</button>
+            </form>
+          </div>
 
-        <!-- Alta de Producto / Molde -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="font-bold text-lg text-slate-900">📦 Agregar Producto / Molde</h3>
-          <form onsubmit="crearProducto(event)" class="space-y-3">
-            <div>
-              <label class="text-xs font-bold uppercase text-slate-600">Nombre del Producto</label>
-              <input type="text" id="new-prod-nombre" placeholder="Ej. Preforma #35 o Tapa Plana" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
-            </div>
-            <div class="grid grid-cols-3 gap-2">
+          <!-- Alta de Producto -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <h3 class="font-bold text-base text-slate-900">3. Productos / Moldes</h3>
+            <form onsubmit="crearProducto(event)" class="space-y-3">
               <div>
-                <label class="text-xs font-bold uppercase text-slate-600">Rosca</label>
-                <select id="new-prod-rosca" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1"></select>
+                <label class="text-xs font-bold uppercase text-slate-500">Nombre del Producto</label>
+                <input type="text" id="new-prod-nombre" placeholder="Ej. Preforma #35 o Envase 1L" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
               </div>
-              <div>
-                <label class="text-xs font-bold uppercase text-slate-600">Material</label>
-                <input type="text" id="new-prod-mat" placeholder="PET Ámbar" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-xs font-bold uppercase text-slate-500">Rosca</label>
+                  <select id="new-prod-rosca" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1"></select>
+                </div>
+                <div>
+                  <label class="text-xs font-bold uppercase text-slate-500">Material</label>
+                  <input type="text" id="new-prod-mat" placeholder="PET / PEAD" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold uppercase text-slate-500">Peso (g)</label>
+                  <input type="number" step="0.01" id="new-prod-peso" placeholder="35.1" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+                </div>
               </div>
-              <div>
-                <label class="text-xs font-bold uppercase text-slate-600">Peso Unit. (g)</label>
-                <input type="number" step="0.01" id="new-prod-peso" placeholder="35.1" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
-              </div>
-            </div>
-            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Guardar Producto</button>
-          </form>
-        </div>
+              <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Producto</button>
+            </form>
+          </div>
 
-        <!-- Alta de Operador -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="font-bold text-lg text-slate-900">👷 Agregar Operador(a)</h3>
-          <form onsubmit="crearOperador(event)" class="space-y-3">
-            <div>
-              <label class="text-xs font-bold uppercase text-slate-600">Nombre</label>
-              <input type="text" id="new-op-nombre" placeholder="Ej. Laura" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
-            </div>
-            <div id="lista-ops-badges" class="flex flex-wrap gap-2 pt-1"></div>
-            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Guardar Operador(a)</button>
-          </form>
+          <!-- Alta de Operador -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <h3 class="font-bold text-base text-slate-900">4. Operadores(as)</h3>
+            <form onsubmit="crearOperador(event)" class="space-y-3">
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-500">Nombre</label>
+                <input type="text" id="new-op-nombre" placeholder="Ej. Laura" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+              </div>
+              <div id="lista-ops-badges" class="flex flex-wrap gap-2 pt-1"></div>
+              <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Operador(a)</button>
+            </form>
+          </div>
         </div>
 
       </div>
     </section>
   </main>
 
-  <!-- Modal para Reportar Falla o Cambio de Estado de Máquina -->
-  <div id="modal-estado" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-      <h3 class="text-lg font-bold text-slate-900" id="modal-maq-titulo">Cambiar estado de máquina</h3>
-      <input type="hidden" id="modal-maq-id" />
+  <!-- Modal Reportar Falla -->
+  <div id="modal-estado" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-slate-900" id="modal-maq-titulo">Estado de Máquina</h3>
       <div class="grid grid-cols-3 gap-2">
         <button type="button" onclick="seleccionarEstadoModal('activa')" class="p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs">
           🟢 Trabajando
@@ -332,32 +400,26 @@
         </button>
       </div>
       <div id="modal-motivo-box" class="hidden">
-        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">¿Cuál es el problema? *</label>
-        <input type="text" id="modal-motivo-texto" placeholder="Ej. Falló el soplado, cavidad 4 tapada..." class="w-full border border-slate-300 rounded-xl p-3 text-sm" />
+        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Motivo de la falla o paro *</label>
+        <input type="text" id="modal-motivo-texto" placeholder="Ej. Falló el soplado, cavidad tapada..." class="w-full border border-slate-300 rounded-xl p-3 text-sm" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="cerrarModalEstado()" class="px-4 py-2 text-sm font-semibold text-slate-600">Cancelar</button>
-        <button type="button" onclick="confirmarCambioEstado()" class="px-5 py-2 text-sm font-bold bg-slate-900 text-white rounded-xl">Actualizar Estado</button>
+        <button type="button" onclick="cerrarModalEstado()" class="px-4 py-2 text-sm font-semibold text-slate-500">Cancelar</button>
+        <button type="button" onclick="confirmarCambioEstado()" class="px-5 py-2.5 text-sm font-bold bg-slate-900 text-white rounded-xl">Actualizar</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Conexión a tu proyecto Casino en Supabase
     const SUPABASE_URL = 'https://kqgtyzsxwrkomdtuktkk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_on1rkqvAIhSQonTODdk5fA_qTpEo_8H';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let maquinas = [];
-    let operadores = [];
-    let productos = [];
-    let roscas = [];
-    let registros = [];
-    let incidencias = [];
+    let maquinas = [], operadores = [], productos = [], roscas = [], registros = [], incidencias = [];
     let estadoSeleccionadoTemp = 'activa';
 
-    // Inicialización
     async function init() {
+      document.getElementById('fecha-actual-label').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
       await cargarCatalogos();
       await cargarRegistros();
       await cargarIncidencias();
@@ -377,15 +439,18 @@
       productos = resProd.data || [];
       roscas = resRos.data || [];
 
-      renderMaquinas();
+      const hayMaquinas = maquinas.length > 0;
+      document.getElementById('empty-maquinas-alert').classList.toggle('hidden', hayMaquinas);
+      document.getElementById('captura-card').classList.toggle('hidden', !hayMaquinas);
+
       renderSelects();
-      renderAdminBadges();
+      renderAdminPanel();
     }
 
     async function cargarRegistros() {
       const { data } = await db
         .from('prod_registros')
-        .select('*, prod_maquinas(nombre, tipo), prod_operadores(nombre), prod_productos(nombre, rosca, material, peso_unitario_gr)')
+        .select('*, prod_maquinas(nombre, tipo, usa_cavidades, cavidades_totales), prod_operadores(nombre), prod_productos(nombre, rosca, material, peso_unitario_gr)')
         .order('created_at', { ascending: false })
         .limit(100);
 
@@ -405,65 +470,32 @@
       renderIncidencias();
     }
 
-    // Suscripción en Tiempo Real (Supabase Realtime)
     function suscribirTiempoReal() {
       db.channel('cambios-planta')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_registros' }, () => cargarRegistros())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_maquinas' }, () => cargarCatalogos())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_incidencias' }, () => cargarIncidencias())
-        .subscribe((status) => {
-          const dot = document.getElementById('realtime-dot');
-          const txt = document.getElementById('realtime-status');
-          if (status === 'SUBSCRIBED') {
-            dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-            txt.textContent = 'En vivo (Tiempo real activo)';
-          }
-        });
-    }
-
-    // Renderizar tarjetas de máquinas
-    function renderMaquinas() {
-      const grid = document.getElementById('maquinas-grid');
-      grid.innerHTML = maquinas.map(m => {
-        const badge = m.estado_actual === 'activa'
-          ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">🟢 Trabajando</span>'
-          : m.estado_actual === 'falla_menor'
-          ? '<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">🟡 Falla Menor</span>'
-          : '<span class="bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-1 rounded-full">🔴 Parada</span>';
-
-        return `
-          <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 hover:border-slate-900 transition shadow-sm flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${m.tipo} • ${m.cavidades_totales} cav.</span>
-                <h3 class="font-extrabold text-lg text-slate-900">${m.nombre}</h3>
-              </div>
-              ${badge}
-            </div>
-            <div class="flex gap-2 pt-2 border-t border-slate-100">
-              <button onclick="seleccionarMaquinaForm('${m.id}')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl transition">
-                + Capturar Turno
-              </button>
-              <button onclick="abrirModalEstado('${m.id}', '${m.nombre}', '${m.estado_actual}')" class="px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition">
-                Estado / Falla
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+        .subscribe();
     }
 
     function renderSelects() {
-      document.getElementById('reg-maquina').innerHTML = maquinas.map(m =>
+      const selMaq = document.getElementById('reg-maquina');
+      const valorPrevio = selMaq.value;
+
+      selMaq.innerHTML = maquinas.map(m =>
         `<option value="${m.id}">${m.nombre}</option>`
       ).join('');
+
+      if (valorPrevio && maquinas.some(m => m.id === valorPrevio)) {
+        selMaq.value = valorPrevio;
+      }
 
       document.getElementById('reg-operador').innerHTML = operadores.map(o =>
         `<option value="${o.id}">${o.nombre}</option>`
       ).join('');
 
       document.getElementById('reg-producto').innerHTML = productos.map(p =>
-        `<option value="${p.id}" data-peso="${p.peso_unitario_gr}">${p.nombre} (${p.rosca || 'S/R'}) - ${p.material} [${p.peso_unitario_gr}g]</option>`
+        `<option value="${p.id}" data-peso="${p.peso_unitario_gr}">${p.nombre} (${p.rosca || 'S/R'}) • ${p.material} (${p.peso_unitario_gr}g)</option>`
       ).join('');
 
       document.getElementById('new-prod-rosca').innerHTML = roscas.map(r =>
@@ -473,18 +505,45 @@
       onMaquinaChange();
     }
 
-    function seleccionarMaquinaForm(id) {
-      document.getElementById('reg-maquina').value = id;
-      onMaquinaChange();
-      document.getElementById('registro-form').scrollIntoView({ behavior: 'smooth' });
-    }
-
     function onMaquinaChange() {
       const maqId = document.getElementById('reg-maquina').value;
       const maq = maquinas.find(m => m.id === maqId);
       if (!maq) return;
-      document.getElementById('reg-cavidades').value = maq.cavidades_totales;
-      document.getElementById('hint-cavidades').textContent = `(Máx. molde: ${maq.cavidades_totales})`;
+
+      document.getElementById('badge-tipo-maquina').textContent = maq.tipo;
+
+      // Mostrar u ocultar cavidades según el tipo de máquina
+      const usaCav = maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
+      document.getElementById('campo-cavidades-box').classList.toggle('hidden', !usaCav);
+      document.getElementById('info-cavidades-wrapper').classList.toggle('hidden', !usaCav);
+
+      const filaMetricas = document.getElementById('fila-metricas');
+      filaMetricas.className = usaCav
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5'
+        : 'grid grid-cols-1 sm:grid-cols-3 gap-5';
+
+      if (usaCav) {
+        document.getElementById('info-cavidades-max').textContent = `${maq.cavidades_totales} cavidades`;
+        document.getElementById('reg-cavidades').value = maq.cavidades_totales;
+      }
+
+      // Estado visual
+      const badgeEstado = document.getElementById('estado-actual-badge');
+      if (maq.estado_actual === 'activa') {
+        badgeEstado.className = 'font-bold text-sm text-emerald-700 flex items-center gap-2';
+        badgeEstado.textContent = '🟢 Trabajando normal';
+      } else if (maq.estado_actual === 'falla_menor') {
+        badgeEstado.className = 'font-bold text-sm text-amber-700 flex items-center gap-2';
+        badgeEstado.textContent = '🟡 Con falla menor';
+      } else {
+        badgeEstado.className = 'font-bold text-sm text-rose-700 flex items-center gap-2';
+        badgeEstado.textContent = '🔴 Máquina parada';
+      }
+
+      // Imagen grande a la derecha
+      const imgFile = maq.imagen_png || 'default-maquina.jpeg';
+      document.getElementById('fallback-nombre-archivo').textContent = `Sube "${imgFile}" en la raíz de GitHub`;
+      document.getElementById('maquina-imagen-preview').src = imgFile;
     }
 
     function calcularPiezas() {
@@ -493,23 +552,25 @@
       const pesoGr = parseFloat(selProd.options[selProd.selectedIndex]?.dataset?.peso || 0);
 
       if (kilos > 0 && pesoGr > 0) {
-        const piezas = Math.round((kilos * 1000) / pesoGr);
-        document.getElementById('reg-piezas').value = piezas;
+        document.getElementById('reg-piezas').value = Math.round((kilos * 1000) / pesoGr);
       } else {
         document.getElementById('reg-piezas').value = '';
       }
     }
 
-    // Guardar o actualizar registro
     async function guardarRegistro(e) {
       e.preventDefault();
       const editId = document.getElementById('edit-registro-id').value;
+      const maqId = document.getElementById('reg-maquina').value;
+      const maq = maquinas.find(m => m.id === maqId);
+      const usaCav = maq && maq.usa_cavidades !== false && maq.tipo !== 'Soplado Clásico';
+
       const payload = {
-        maquina_id: document.getElementById('reg-maquina').value,
+        maquina_id: maqId,
         operador_id: document.getElementById('reg-operador').value,
         turno: document.getElementById('reg-turno').value,
         producto_id: document.getElementById('reg-producto').value,
-        cavidades_activas: parseInt(document.getElementById('reg-cavidades').value) || 1,
+        cavidades_activas: usaCav ? (parseInt(document.getElementById('reg-cavidades').value) || 1) : null,
         golpes_minuto: parseFloat(document.getElementById('reg-golpes').value) || null,
         kilos_totales: parseFloat(document.getElementById('reg-kilos').value),
         piezas_calculadas: parseInt(document.getElementById('reg-piezas').value) || 0,
@@ -532,19 +593,20 @@
       if (!r) return;
       document.getElementById('edit-registro-id').value = r.id;
       document.getElementById('reg-maquina').value = r.maquina_id;
+      onMaquinaChange();
       document.getElementById('reg-operador').value = r.operador_id;
       document.getElementById('reg-turno').value = r.turno;
       document.getElementById('reg-producto').value = r.producto_id;
-      document.getElementById('reg-cavidades').value = r.cavidades_activas;
+      if (r.cavidades_activas) document.getElementById('reg-cavidades').value = r.cavidades_activas;
       document.getElementById('reg-golpes').value = r.golpes_minuto || '';
       document.getElementById('reg-kilos').value = r.kilos_totales;
       document.getElementById('reg-piezas').value = r.piezas_calculadas;
       document.getElementById('reg-obs').value = r.observaciones || '';
 
-      document.getElementById('form-title').textContent = '✏️ Editando Registro';
+      document.getElementById('form-title').textContent = '✏️ Editando Registro Seleccionado';
       document.getElementById('btn-submit-reg').textContent = 'Actualizar Registro';
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
-      document.getElementById('registro-form').scrollIntoView({ behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resetForm() {
@@ -553,8 +615,8 @@
       document.getElementById('reg-kilos').value = '';
       document.getElementById('reg-piezas').value = '';
       document.getElementById('reg-obs').value = '';
-      document.getElementById('form-title').textContent = '2. Nuevo Registro de Producción';
-      document.getElementById('btn-submit-reg').textContent = '💾 Guardar Registro';
+      document.getElementById('form-title').textContent = 'Paso 2 • Datos de la Hoja de Producción';
+      document.getElementById('btn-submit-reg').textContent = 'Guardar en Hoja Digital';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
 
@@ -574,32 +636,36 @@
           ? `<div class="text-[11px] text-amber-600">Edit: ${editado.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</div>`
           : '';
 
-        const maqInfo = maquinas.find(m => m.id === r.maquina_id);
-        const cavMax = maqInfo ? maqInfo.cavidades_totales : '?';
-        const alertaCav = (maqInfo && r.cavidades_activas < cavMax)
-          ? `<span class="text-amber-600 font-bold">${r.cavidades_activas}/${cavMax}</span>`
-          : `${r.cavidades_activas}/${cavMax}`;
+        const maqInfo = r.prod_maquinas;
+        const usaCav = maqInfo && maqInfo.usa_cavidades !== false && maqInfo.tipo !== 'Soplado Clásico';
+        let cavTexto = '<span class="text-slate-400 text-xs">N/A</span>';
+        if (usaCav && r.cavidades_activas) {
+          const cavMax = maqInfo.cavidades_totales || '?';
+          cavTexto = (r.cavidades_activas < cavMax)
+            ? `<span class="text-amber-600 font-bold">${r.cavidades_activas}/${cavMax}</span>`
+            : `${r.cavidades_activas}/${cavMax}`;
+        }
 
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 whitespace-nowrap">
+          <tr class="hover:bg-slate-50/80">
+            <td class="p-4 whitespace-nowrap">
               <div class="font-bold text-slate-800">${horaCreacion}</div>
               <div class="text-[11px] text-slate-400">${creado.toLocaleDateString('es-MX')}</div>
               ${horaEdicion}
             </td>
-            <td class="p-3 font-bold text-slate-900">${r.prod_maquinas?.nombre || '-'}</td>
-            <td class="p-3">
-              <div class="font-semibold">${r.prod_productos?.nombre || '-'} <span class="text-xs bg-slate-200 px-1.5 py-0.5 rounded font-bold">${r.prod_productos?.rosca || ''}</span></div>
+            <td class="p-4 font-bold text-slate-900">${maqInfo?.nombre || '-'}</td>
+            <td class="p-4">
+              <div class="font-semibold">${r.prod_productos?.nombre || '-'} <span class="text-xs bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded font-bold">${r.prod_productos?.rosca || ''}</span></div>
               <div class="text-xs text-slate-500">${r.prod_productos?.material || ''} • ${r.turno}</div>
             </td>
-            <td class="p-3">${alertaCav}</td>
-            <td class="p-3 font-extrabold text-slate-900">${r.kilos_totales} kg</td>
-            <td class="p-3 font-bold text-emerald-700">${(r.piezas_calculadas || 0).toLocaleString()}</td>
-            <td class="p-3">${r.golpes_minuto || '-'}</td>
-            <td class="p-3 font-medium">${r.prod_operadores?.nombre || '-'}</td>
-            <td class="p-3 text-xs text-slate-600 max-w-xs">${r.observaciones || '-'}</td>
-            <td class="p-3 text-right">
-              <button onclick="editarRegistro('${r.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 font-semibold px-2.5 py-1.5 rounded-lg">
+            <td class="p-4 font-semibold">${cavTexto}</td>
+            <td class="p-4 font-extrabold text-slate-900">${r.kilos_totales} kg</td>
+            <td class="p-4 font-bold text-teal-700">${(r.piezas_calculadas || 0).toLocaleString()}</td>
+            <td class="p-4">${r.golpes_minuto || '-'}</td>
+            <td class="p-4 font-medium">${r.prod_operadores?.nombre || '-'}</td>
+            <td class="p-4 text-xs text-slate-500 max-w-xs">${r.observaciones || '-'}</td>
+            <td class="p-4 text-right">
+              <button onclick="editarRegistro('${r.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 font-bold px-3 py-1.5 rounded-lg">
                 Editar
               </button>
             </td>
@@ -610,7 +676,6 @@
       document.getElementById('contador-hoy').textContent = `${countHoy} registros hoy`;
     }
 
-    // KPIs y Comparativa Gerencial
     function renderKPIs() {
       const ahora = new Date();
       const hoyStr = ahora.toLocaleDateString('es-MX');
@@ -621,7 +686,6 @@
 
       let kilosHoy = 0, piezasHoy = 0, kilosMesAct = 0, kilosMesAnt = 0;
       const porMaquina = {};
-
       maquinas.forEach(m => { porMaquina[m.id] = { nombre: m.nombre, actual: 0, anterior: 0 }; });
 
       registros.forEach(r => {
@@ -629,10 +693,7 @@
         const kg = parseFloat(r.kilos_totales || 0);
         const pz = parseInt(r.piezas_calculadas || 0);
 
-        if (d.toLocaleDateString('es-MX') === hoyStr) {
-          kilosHoy += kg;
-          piezasHoy += pz;
-        }
+        if (d.toLocaleDateString('es-MX') === hoyStr) { kilosHoy += kg; piezasHoy += pz; }
         if (d.getMonth() === mesActual && d.getFullYear() === anioActual) {
           kilosMesAct += kg;
           if (porMaquina[r.maquina_id]) porMaquina[r.maquina_id].actual += kg;
@@ -647,27 +708,26 @@
       document.getElementById('kpi-piezas-hoy').textContent = piezasHoy.toLocaleString();
       document.getElementById('kpi-mes-actual').textContent = `${kilosMesAct.toFixed(1)} kg`;
       document.getElementById('kpi-mes-anterior').textContent = `Mes pasado: ${kilosMesAnt.toFixed(1)} kg`;
-
-      const alertasActivas = maquinas.filter(m => m.estado_actual !== 'activa').length;
-      document.getElementById('kpi-alertas').textContent = alertasActivas;
+      document.getElementById('kpi-alertas').textContent = maquinas.filter(m => m.estado_actual !== 'activa').length;
 
       document.getElementById('resumen-maquinas-mes').innerHTML = Object.values(porMaquina).map(pm => `
-        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100">
           <div class="flex justify-between font-bold text-sm mb-1">
             <span>${pm.nombre}</span>
-            <span class="text-emerald-700">${pm.actual.toFixed(1)} kg este mes</span>
+            <span class="text-teal-700">${pm.actual.toFixed(1)} kg este mes</span>
           </div>
           <div class="text-xs text-slate-500">Mes pasado: ${pm.anterior.toFixed(1)} kg</div>
         </div>
       `).join('');
     }
 
-    // Modal de Estado e Incidencias
-    function abrirModalEstado(id, nombre, estadoActual) {
-      document.getElementById('modal-maq-id').value = id;
-      document.getElementById('modal-maq-titulo').textContent = `Estado: ${nombre}`;
+    function abrirModalEstadoActual() {
+      const maqId = document.getElementById('reg-maquina').value;
+      const maq = maquinas.find(m => m.id === maqId);
+      if (!maq) return;
+      document.getElementById('modal-maq-titulo').textContent = `Estado: ${maq.nombre}`;
       document.getElementById('modal-motivo-texto').value = '';
-      seleccionarEstadoModal(estadoActual);
+      seleccionarEstadoModal(maq.estado_actual);
       document.getElementById('modal-estado').classList.remove('hidden');
       document.getElementById('modal-estado').classList.add('flex');
     }
@@ -685,11 +745,11 @@
     }
 
     async function confirmarCambioEstado() {
-      const maqId = document.getElementById('modal-maq-id').value;
+      const maqId = document.getElementById('reg-maquina').value;
       const motivo = document.getElementById('modal-motivo-texto').value.trim();
 
       if (estadoSeleccionadoTemp !== 'activa' && !motivo) {
-        alert('Por favor escribe cuál es el problema o falla.');
+        alert('Escribe cuál es el problema o falla.');
         return;
       }
 
@@ -714,14 +774,14 @@
         return;
       }
       cont.innerHTML = incidencias.map(inc => `
-        <div class="p-3 rounded-xl border ${inc.resuelto ? 'bg-slate-50 border-slate-200' : 'bg-rose-50 border-rose-200'} flex items-start justify-between gap-3">
+        <div class="p-3.5 rounded-xl border ${inc.resuelto ? 'bg-slate-50 border-slate-200' : 'bg-rose-50 border-rose-200'} flex items-start justify-between gap-3">
           <div>
             <div class="text-xs font-bold text-slate-500">${inc.prod_maquinas?.nombre || 'Máquina'} • ${new Date(inc.created_at).toLocaleString('es-MX')}</div>
             <div class="text-sm font-semibold text-slate-900 mt-0.5">${inc.motivo}</div>
           </div>
           ${inc.resuelto
-            ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-lg">Resuelto</span>'
-            : `<button onclick="resolverIncidencia('${inc.id}')" class="text-xs font-bold bg-white border border-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-100">Marcar resuelto</button>`
+            ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">Resuelto</span>'
+            : `<button onclick="resolverIncidencia('${inc.id}')" class="text-xs font-bold bg-white border border-slate-300 px-3 py-1.5 rounded-lg hover:bg-slate-100">Resolver</button>`
           }
         </div>
       `).join('');
@@ -732,29 +792,45 @@
       await cargarIncidencias();
     }
 
-    // Navegación entre pestañas
     function switchTab(tab) {
       ['planta', 'monitor', 'admin'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`btn-tab-${t}`);
         btn.className = t === tab
-          ? 'tab-active px-4 py-2 rounded-lg text-sm font-semibold transition'
+          ? 'tab-active px-4 py-2 rounded-lg text-sm font-bold transition'
           : 'tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition';
       });
     }
 
-    // Panel Admin
     function desbloquearAdmin() {
-      const pin = document.getElementById('admin-pin-input').value;
-      if (pin === '1234') {
+      if (document.getElementById('admin-pin-input').value === '1234') {
         document.getElementById('admin-lock').classList.add('hidden');
         document.getElementById('admin-panel').classList.remove('hidden');
-      } else {
-        alert('PIN incorrecto');
-      }
+      } else alert('PIN incorrecto');
     }
 
-    function renderAdminBadges() {
+    function onTipoMaquinaAdminChange() {
+      const tipo = document.getElementById('new-maq-tipo').value;
+      document.getElementById('admin-cav-box').classList.toggle('hidden', tipo === 'Soplado Clásico');
+    }
+
+    function renderAdminPanel() {
+      document.getElementById('admin-lista-maquinas').innerHTML = maquinas.map(m => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase text-teal-600">${m.tipo}</div>
+            <div class="font-extrabold text-slate-900">${m.nombre}</div>
+            <div class="text-xs text-slate-500 mt-0.5">
+              ${m.usa_cavidades !== false && m.tipo !== 'Soplado Clásico' ? `Máx. ${m.cavidades_totales} cavidades • ` : 'Sin cavidades • '}
+              Foto: <span class="font-mono">${m.imagen_png || 'sin foto'}</span>
+            </div>
+          </div>
+          <button onclick="eliminarMaquina('${m.id}')" class="text-xs text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg">
+            Quitar
+          </button>
+        </div>
+      `).join('');
+
       document.getElementById('lista-roscas-badges').innerHTML = roscas.map(r =>
         `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">${r.nombre}</span>`
       ).join('');
@@ -766,24 +842,32 @@
 
     async function crearMaquina(e) {
       e.preventDefault();
+      const tipo = document.getElementById('new-maq-tipo').value;
+      const usaCav = tipo !== 'Soplado Clásico';
+
       await db.from('prod_maquinas').insert([{
         nombre: document.getElementById('new-maq-nombre').value.trim(),
-        tipo: document.getElementById('new-maq-tipo').value,
-        cavidades_totales: parseInt(document.getElementById('new-maq-cav').value) || 1
+        tipo: tipo,
+        usa_cavidades: usaCav,
+        cavidades_totales: usaCav ? (parseInt(document.getElementById('new-maq-cav').value) || 4) : 1,
+        imagen_png: document.getElementById('new-maq-img').value.trim() || 'default-maquina.jpeg'
       }]);
       e.target.reset();
+      onTipoMaquinaAdminChange();
       await cargarCatalogos();
-      alert('Máquina agregada');
+    }
+
+    async function eliminarMaquina(id) {
+      if (!confirm('¿Quitar esta máquina de la lista activa?')) return;
+      await db.from('prod_maquinas').update({ activa: false }).eq('id', id);
+      await cargarCatalogos();
     }
 
     async function crearRosca(e) {
       e.preventDefault();
-      await db.from('prod_roscas').insert([{
-        nombre: document.getElementById('new-rosca-nombre').value.trim().toUpperCase()
-      }]);
+      await db.from('prod_roscas').insert([{ nombre: document.getElementById('new-rosca-nombre').value.trim().toUpperCase() }]);
       e.target.reset();
       await cargarCatalogos();
-      alert('Rosca agregada');
     }
 
     async function crearProducto(e) {
@@ -796,17 +880,13 @@
       }]);
       e.target.reset();
       await cargarCatalogos();
-      alert('Producto agregado');
     }
 
     async function crearOperador(e) {
       e.preventDefault();
-      await db.from('prod_operadores').insert([{
-        nombre: document.getElementById('new-op-nombre').value.trim()
-      }]);
+      await db.from('prod_operadores').insert([{ nombre: document.getElementById('new-op-nombre').value.trim() }]);
       e.target.reset();
       await cargarCatalogos();
-      alert('Operador(a) agregado(a)');
     }
 
     init();
