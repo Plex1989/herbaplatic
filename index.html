@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HERBAPLATIC | Control de Producción en Vivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    .tab-active { background-color: #0f172a; color: #ffffff; }
+    .tab-inactive { background-color: #ffffff; color: #475569; }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Barra Superior -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg text-lg tracking-tight">
+          HP
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">HERBAPLATIC</h1>
+          <p class="text-xs text-slate-400 flex items-center gap-1.5">
+            <span id="realtime-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="realtime-status">Conectado en tiempo real</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Navegación de 3 vistas -->
+      <nav class="flex bg-slate-800 p-1 rounded-xl gap-1">
+        <button onclick="switchTab('planta')" id="btn-tab-planta" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold transition">
+          🏭 Captura en Planta
+        </button>
+        <button onclick="switchTab('monitor')" id="btn-tab-monitor" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">
+          📊 Monitor Gerencia
+        </button>
+        <button onclick="switchTab('admin')" id="btn-tab-admin" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">
+          ⚙️ Admin
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 mt-6">
+
+    <!-- ==================== VISTA 1: CAPTURA EN PLANTA ==================== -->
+    <section id="view-planta" class="space-y-6">
+      
+      <!-- Tarjetas de estado rápido de máquinas -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-slate-800">1. Selecciona la Máquina</h2>
+          <span class="text-xs text-slate-500">Toca una tarjeta para capturar o cambiar su estado</span>
+        </div>
+        <div id="maquinas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Se llena dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Formulario de Captura -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 id="form-title" class="text-xl font-bold text-slate-900">2. Nuevo Registro de Producción</h2>
+            <p class="text-sm text-slate-500">Los campos con cálculo automático se llenan solos al poner los kilos.</p>
+          </div>
+          <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="hidden text-sm bg-amber-100 text-amber-800 font-semibold px-3 py-1.5 rounded-lg">
+            Cancelar edición
+          </button>
+        </div>
+
+        <form id="registro-form" onsubmit="guardarRegistro(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <input type="hidden" id="edit-registro-id" value="" />
+
+          <!-- Máquina -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Máquina *</label>
+            <select id="reg-maquina" onchange="onMaquinaChange()" required class="w-full rounded-xl border-slate-300 border p-3 text-base font-semibold bg-slate-50 focus:ring-2 focus:ring-emerald-500">
+            </select>
+          </div>
+
+          <!-- Operador -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Operador(a) *</label>
+            <select id="reg-operador" required class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500">
+            </select>
+          </div>
+
+          <!-- Turno -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Turno *</label>
+            <select id="reg-turno" required class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500">
+              <option value="1° Turno (Mañana)">1° Turno (Mañana)</option>
+              <option value="2° Turno (Tarde)">2° Turno (Tarde)</option>
+              <option value="3° Turno (Noche)">3° Turno (Noche)</option>
+            </select>
+          </div>
+
+          <!-- Producto / Rosca / Material -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Producto / Rosca / Material *</label>
+            <select id="reg-producto" onchange="calcularPiezas()" required class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500">
+            </select>
+          </div>
+
+          <!-- Cavidades Activas -->
+          <div id="box-cavidades">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">
+              Cavidades Trabajando <span id="hint-cavidades" class="text-emerald-600 font-normal"></span>
+            </label>
+            <input type="number" id="reg-cavidades" min="1" max="32" value="4" required class="w-full rounded-xl border-slate-300 border p-3 text-base font-bold bg-white focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <!-- Golpes por minuto -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Golpes / Minuto</label>
+            <input type="number" step="0.01" id="reg-golpes" placeholder="Ej. 1.80" class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <!-- Kilos producidos -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kilos Totales (kg) *</label>
+            <input type="number" step="0.01" id="reg-kilos" oninput="calcularPiezas()" placeholder="Ej. 72.5" required class="w-full rounded-xl border-emerald-400 border-2 p-3 text-lg font-extrabold bg-emerald-50/40 focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <!-- Piezas Calculadas -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Piezas Calculadas (aprox.)</label>
+            <input type="number" id="reg-piezas" placeholder="Auto" class="w-full rounded-xl border-slate-200 border p-3 text-lg font-extrabold text-slate-700 bg-slate-100" />
+          </div>
+
+          <!-- Observaciones -->
+          <div class="md:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observaciones / Incidencias del turno</label>
+            <input type="text" id="reg-obs" placeholder="Ej. 1 cavidad cancelada, cambio de pigmento, sin novedad..." class="w-full rounded-xl border-slate-300 border p-3 text-base bg-white focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <!-- Botón Guardar -->
+          <div class="flex items-end">
+            <button type="submit" id="btn-submit-reg" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl text-base shadow-md transition active:scale-95">
+              💾 Guardar Registro
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bitácora del día en tiempo real -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-lg text-slate-900">Registros Recientes (Tiempo Real)</h3>
+            <p class="text-xs text-slate-500">Se muestra la hora exacta de captura y última edición</p>
+          </div>
+          <span id="contador-hoy" class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full">0 registros hoy</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 uppercase text-xs border-b border-slate-200">
+                <th class="p-3">Hora</th>
+                <th class="p-3">Máquina</th>
+                <th class="p-3">Producto / Rosca</th>
+                <th class="p-3">Cavidades</th>
+                <th class="p-3">Kilos</th>
+                <th class="p-3">Piezas</th>
+                <th class="p-3">Golpes/m</th>
+                <th class="p-3">Operador</th>
+                <th class="p-3">Observaciones</th>
+                <th class="p-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-registros" class="divide-y divide-slate-100">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: MONITOR EN VIVO (GERENCIA) ==================== -->
+    <section id="view-monitor" class="hidden space-y-6">
+      
+      <!-- KPIs Principales -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold uppercase text-slate-400">Kilos Producidos Hoy</p>
+          <p id="kpi-kilos-hoy" class="text-3xl font-extrabold text-slate-900 mt-1">0 kg</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold uppercase text-slate-400">Piezas Totales Hoy</p>
+          <p id="kpi-piezas-hoy" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold uppercase text-slate-400">Este Mes vs Mes Pasado</p>
+          <p id="kpi-mes-actual" class="text-2xl font-extrabold text-slate-900 mt-1">0 kg</p>
+          <p id="kpi-mes-anterior" class="text-xs text-slate-500 mt-0.5">Mes pasado: 0 kg</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold uppercase text-slate-400">Alertas / Fallas Activas</p>
+          <p id="kpi-alertas" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Alertas de Máquinas e Historial de Problemas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-lg text-slate-900 mb-3">🚨 Historial de Fallas y Paros</h3>
+          <div id="lista-incidencias" class="space-y-3 max-h-96 overflow-y-auto">
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-lg text-slate-900 mb-3">📈 Producción por Máquina (Mes Actual vs Anterior)</h3>
+          <div id="resumen-maquinas-mes" class="space-y-4">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: ADMINISTRACIÓN ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div id="admin-lock" class="max-w-md mx-auto bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center space-y-4">
+        <h2 class="text-xl font-bold text-slate-900">Acceso Administrador</h2>
+        <p class="text-sm text-slate-500">Ingresa el PIN de gerencia para configurar máquinas, roscas o moldes (PIN inicial: <b>1234</b>)</p>
+        <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" class="w-40 mx-auto text-center text-2xl tracking-widest border border-slate-300 rounded-xl p-3 font-bold" />
+        <div>
+          <button onclick="desbloquearAdmin()" class="bg-slate-900 text-white font-bold px-6 py-2.5 rounded-xl">Entrar</button>
+        </div>
+      </div>
+
+      <div id="admin-panel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Alta de Máquina -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-lg text-slate-900">➕ Agregar Nueva Máquina</h3>
+          <form onsubmit="crearMaquina(event)" class="space-y-3">
+            <div>
+              <label class="text-xs font-bold uppercase text-slate-600">Nombre de Máquina</label>
+              <input type="text" id="new-maq-nombre" placeholder="Ej. Inyección 3 (Tapa)" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-600">Tipo</label>
+                <select id="new-maq-tipo" class="w-full border border-slate-300 rounded-xl p-2.5 mt-1">
+                  <option value="Inyección">Inyección (Preforma/Tapa)</option>
+                  <option value="Soplado">Soplado (Envase)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-600">Cavidades del Molde</label>
+                <input type="number" id="new-maq-cav" value="4" min="1" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Guardar Máquina</button>
+          </form>
+        </div>
+
+        <!-- Alta de Rosca -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-lg text-slate-900">🔩 Agregar Tipo de Rosca</h3>
+          <form onsubmit="crearRosca(event)" class="space-y-3">
+            <div>
+              <label class="text-xs font-bold uppercase text-slate-600">Medida / Código de Rosca</label>
+              <input type="text" id="new-rosca-nombre" placeholder="Ej. R28, R30, R38, PCO 1881" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+            </div>
+            <div id="lista-roscas-badges" class="flex flex-wrap gap-2 pt-1"></div>
+            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Agregar Rosca</button>
+          </form>
+        </div>
+
+        <!-- Alta de Producto / Molde -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-lg text-slate-900">📦 Agregar Producto / Molde</h3>
+          <form onsubmit="crearProducto(event)" class="space-y-3">
+            <div>
+              <label class="text-xs font-bold uppercase text-slate-600">Nombre del Producto</label>
+              <input type="text" id="new-prod-nombre" placeholder="Ej. Preforma #35 o Tapa Plana" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-600">Rosca</label>
+                <select id="new-prod-rosca" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1"></select>
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-600">Material</label>
+                <input type="text" id="new-prod-mat" placeholder="PET Ámbar" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-600">Peso Unit. (g)</label>
+                <input type="number" step="0.01" id="new-prod-peso" placeholder="35.1" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Guardar Producto</button>
+          </form>
+        </div>
+
+        <!-- Alta de Operador -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-lg text-slate-900">👷 Agregar Operador(a)</h3>
+          <form onsubmit="crearOperador(event)" class="space-y-3">
+            <div>
+              <label class="text-xs font-bold uppercase text-slate-600">Nombre</label>
+              <input type="text" id="new-op-nombre" placeholder="Ej. Laura" required class="w-full border border-slate-300 rounded-xl p-2.5 mt-1" />
+            </div>
+            <div id="lista-ops-badges" class="flex flex-wrap gap-2 pt-1"></div>
+            <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Guardar Operador(a)</button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal para Reportar Falla o Cambio de Estado de Máquina -->
+  <div id="modal-estado" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold text-slate-900" id="modal-maq-titulo">Cambiar estado de máquina</h3>
+      <input type="hidden" id="modal-maq-id" />
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="seleccionarEstadoModal('activa')" class="p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs">
+          🟢 Trabajando
+        </button>
+        <button type="button" onclick="seleccionarEstadoModal('falla_menor')" class="p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-800 font-bold text-xs">
+          🟡 Falla Menor
+        </button>
+        <button type="button" onclick="seleccionarEstadoModal('parada')" class="p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-xs">
+          🔴 Parada
+        </button>
+      </div>
+      <div id="modal-motivo-box" class="hidden">
+        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">¿Cuál es el problema? *</label>
+        <input type="text" id="modal-motivo-texto" placeholder="Ej. Falló el soplado, cavidad 4 tapada..." class="w-full border border-slate-300 rounded-xl p-3 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalEstado()" class="px-4 py-2 text-sm font-semibold text-slate-600">Cancelar</button>
+        <button type="button" onclick="confirmarCambioEstado()" class="px-5 py-2 text-sm font-bold bg-slate-900 text-white rounded-xl">Actualizar Estado</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Conexión a tu proyecto Casino en Supabase
+    const SUPABASE_URL = 'https://kqgtyzsxwrkomdtuktkk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_on1rkqvAIhSQonTODdk5fA_qTpEo_8H';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let maquinas = [];
+    let operadores = [];
+    let productos = [];
+    let roscas = [];
+    let registros = [];
+    let incidencias = [];
+    let estadoSeleccionadoTemp = 'activa';
+
+    // Inicialización
+    async function init() {
+      await cargarCatalogos();
+      await cargarRegistros();
+      await cargarIncidencias();
+      suscribirTiempoReal();
+    }
+
+    async function cargarCatalogos() {
+      const [resMaq, resOp, resProd, resRos] = await Promise.all([
+        db.from('prod_maquinas').select('*').eq('activa', true).order('created_at'),
+        db.from('prod_operadores').select('*').eq('activo', true).order('nombre'),
+        db.from('prod_productos').select('*').eq('activo', true).order('nombre'),
+        db.from('prod_roscas').select('*').eq('activa', true).order('nombre')
+      ]);
+
+      maquinas = resMaq.data || [];
+      operadores = resOp.data || [];
+      productos = resProd.data || [];
+      roscas = resRos.data || [];
+
+      renderMaquinas();
+      renderSelects();
+      renderAdminBadges();
+    }
+
+    async function cargarRegistros() {
+      const { data } = await db
+        .from('prod_registros')
+        .select('*, prod_maquinas(nombre, tipo), prod_operadores(nombre), prod_productos(nombre, rosca, material, peso_unitario_gr)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      registros = data || [];
+      renderTablaRegistros();
+      renderKPIs();
+    }
+
+    async function cargarIncidencias() {
+      const { data } = await db
+        .from('prod_incidencias')
+        .select('*, prod_maquinas(nombre)')
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      incidencias = data || [];
+      renderIncidencias();
+    }
+
+    // Suscripción en Tiempo Real (Supabase Realtime)
+    function suscribirTiempoReal() {
+      db.channel('cambios-planta')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_registros' }, () => cargarRegistros())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_maquinas' }, () => cargarCatalogos())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'prod_incidencias' }, () => cargarIncidencias())
+        .subscribe((status) => {
+          const dot = document.getElementById('realtime-dot');
+          const txt = document.getElementById('realtime-status');
+          if (status === 'SUBSCRIBED') {
+            dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            txt.textContent = 'En vivo (Tiempo real activo)';
+          }
+        });
+    }
+
+    // Renderizar tarjetas de máquinas
+    function renderMaquinas() {
+      const grid = document.getElementById('maquinas-grid');
+      grid.innerHTML = maquinas.map(m => {
+        const badge = m.estado_actual === 'activa'
+          ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">🟢 Trabajando</span>'
+          : m.estado_actual === 'falla_menor'
+          ? '<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">🟡 Falla Menor</span>'
+          : '<span class="bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-1 rounded-full">🔴 Parada</span>';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 hover:border-slate-900 transition shadow-sm flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${m.tipo} • ${m.cavidades_totales} cav.</span>
+                <h3 class="font-extrabold text-lg text-slate-900">${m.nombre}</h3>
+              </div>
+              ${badge}
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-slate-100">
+              <button onclick="seleccionarMaquinaForm('${m.id}')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl transition">
+                + Capturar Turno
+              </button>
+              <button onclick="abrirModalEstado('${m.id}', '${m.nombre}', '${m.estado_actual}')" class="px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition">
+                Estado / Falla
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSelects() {
+      document.getElementById('reg-maquina').innerHTML = maquinas.map(m =>
+        `<option value="${m.id}">${m.nombre}</option>`
+      ).join('');
+
+      document.getElementById('reg-operador').innerHTML = operadores.map(o =>
+        `<option value="${o.id}">${o.nombre}</option>`
+      ).join('');
+
+      document.getElementById('reg-producto').innerHTML = productos.map(p =>
+        `<option value="${p.id}" data-peso="${p.peso_unitario_gr}">${p.nombre} (${p.rosca || 'S/R'}) - ${p.material} [${p.peso_unitario_gr}g]</option>`
+      ).join('');
+
+      document.getElementById('new-prod-rosca').innerHTML = roscas.map(r =>
+        `<option value="${r.nombre}">${r.nombre}</option>`
+      ).join('');
+
+      onMaquinaChange();
+    }
+
+    function seleccionarMaquinaForm(id) {
+      document.getElementById('reg-maquina').value = id;
+      onMaquinaChange();
+      document.getElementById('registro-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function onMaquinaChange() {
+      const maqId = document.getElementById('reg-maquina').value;
+      const maq = maquinas.find(m => m.id === maqId);
+      if (!maq) return;
+      document.getElementById('reg-cavidades').value = maq.cavidades_totales;
+      document.getElementById('hint-cavidades').textContent = `(Máx. molde: ${maq.cavidades_totales})`;
+    }
+
+    function calcularPiezas() {
+      const kilos = parseFloat(document.getElementById('reg-kilos').value);
+      const selProd = document.getElementById('reg-producto');
+      const pesoGr = parseFloat(selProd.options[selProd.selectedIndex]?.dataset?.peso || 0);
+
+      if (kilos > 0 && pesoGr > 0) {
+        const piezas = Math.round((kilos * 1000) / pesoGr);
+        document.getElementById('reg-piezas').value = piezas;
+      } else {
+        document.getElementById('reg-piezas').value = '';
+      }
+    }
+
+    // Guardar o actualizar registro
+    async function guardarRegistro(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-registro-id').value;
+      const payload = {
+        maquina_id: document.getElementById('reg-maquina').value,
+        operador_id: document.getElementById('reg-operador').value,
+        turno: document.getElementById('reg-turno').value,
+        producto_id: document.getElementById('reg-producto').value,
+        cavidades_activas: parseInt(document.getElementById('reg-cavidades').value) || 1,
+        golpes_minuto: parseFloat(document.getElementById('reg-golpes').value) || null,
+        kilos_totales: parseFloat(document.getElementById('reg-kilos').value),
+        piezas_calculadas: parseInt(document.getElementById('reg-piezas').value) || 0,
+        observaciones: document.getElementById('reg-obs').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+
+      if (editId) {
+        await db.from('prod_registros').update(payload).eq('id', editId);
+      } else {
+        await db.from('prod_registros').insert([payload]);
+      }
+
+      resetForm();
+      await cargarRegistros();
+    }
+
+    function editarRegistro(id) {
+      const r = registros.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('edit-registro-id').value = r.id;
+      document.getElementById('reg-maquina').value = r.maquina_id;
+      document.getElementById('reg-operador').value = r.operador_id;
+      document.getElementById('reg-turno').value = r.turno;
+      document.getElementById('reg-producto').value = r.producto_id;
+      document.getElementById('reg-cavidades').value = r.cavidades_activas;
+      document.getElementById('reg-golpes').value = r.golpes_minuto || '';
+      document.getElementById('reg-kilos').value = r.kilos_totales;
+      document.getElementById('reg-piezas').value = r.piezas_calculadas;
+      document.getElementById('reg-obs').value = r.observaciones || '';
+
+      document.getElementById('form-title').textContent = '✏️ Editando Registro';
+      document.getElementById('btn-submit-reg').textContent = 'Actualizar Registro';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      document.getElementById('registro-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('edit-registro-id').value = '';
+      document.getElementById('reg-golpes').value = '';
+      document.getElementById('reg-kilos').value = '';
+      document.getElementById('reg-piezas').value = '';
+      document.getElementById('reg-obs').value = '';
+      document.getElementById('form-title').textContent = '2. Nuevo Registro de Producción';
+      document.getElementById('btn-submit-reg').textContent = '💾 Guardar Registro';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+    }
+
+    function renderTablaRegistros() {
+      const tbody = document.getElementById('tabla-registros');
+      const hoyStr = new Date().toLocaleDateString('es-MX');
+      let countHoy = 0;
+
+      tbody.innerHTML = registros.map(r => {
+        const creado = new Date(r.created_at);
+        const editado = new Date(r.updated_at);
+        if (creado.toLocaleDateString('es-MX') === hoyStr) countHoy++;
+
+        const horaCreacion = creado.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        const fueEditado = (editado - creado) > 5000;
+        const horaEdicion = fueEditado
+          ? `<div class="text-[11px] text-amber-600">Edit: ${editado.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</div>`
+          : '';
+
+        const maqInfo = maquinas.find(m => m.id === r.maquina_id);
+        const cavMax = maqInfo ? maqInfo.cavidades_totales : '?';
+        const alertaCav = (maqInfo && r.cavidades_activas < cavMax)
+          ? `<span class="text-amber-600 font-bold">${r.cavidades_activas}/${cavMax}</span>`
+          : `${r.cavidades_activas}/${cavMax}`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 whitespace-nowrap">
+              <div class="font-bold text-slate-800">${horaCreacion}</div>
+              <div class="text-[11px] text-slate-400">${creado.toLocaleDateString('es-MX')}</div>
+              ${horaEdicion}
+            </td>
+            <td class="p-3 font-bold text-slate-900">${r.prod_maquinas?.nombre || '-'}</td>
+            <td class="p-3">
+              <div class="font-semibold">${r.prod_productos?.nombre || '-'} <span class="text-xs bg-slate-200 px-1.5 py-0.5 rounded font-bold">${r.prod_productos?.rosca || ''}</span></div>
+              <div class="text-xs text-slate-500">${r.prod_productos?.material || ''} • ${r.turno}</div>
+            </td>
+            <td class="p-3">${alertaCav}</td>
+            <td class="p-3 font-extrabold text-slate-900">${r.kilos_totales} kg</td>
+            <td class="p-3 font-bold text-emerald-700">${(r.piezas_calculadas || 0).toLocaleString()}</td>
+            <td class="p-3">${r.golpes_minuto || '-'}</td>
+            <td class="p-3 font-medium">${r.prod_operadores?.nombre || '-'}</td>
+            <td class="p-3 text-xs text-slate-600 max-w-xs">${r.observaciones || '-'}</td>
+            <td class="p-3 text-right">
+              <button onclick="editarRegistro('${r.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 font-semibold px-2.5 py-1.5 rounded-lg">
+                Editar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('contador-hoy').textContent = `${countHoy} registros hoy`;
+    }
+
+    // KPIs y Comparativa Gerencial
+    function renderKPIs() {
+      const ahora = new Date();
+      const hoyStr = ahora.toLocaleDateString('es-MX');
+      const mesActual = ahora.getMonth();
+      const anioActual = ahora.getFullYear();
+      const mesPasado = mesActual === 0 ? 11 : mesActual - 1;
+      const anioMesPasado = mesActual === 0 ? anioActual - 1 : anioActual;
+
+      let kilosHoy = 0, piezasHoy = 0, kilosMesAct = 0, kilosMesAnt = 0;
+      const porMaquina = {};
+
+      maquinas.forEach(m => { porMaquina[m.id] = { nombre: m.nombre, actual: 0, anterior: 0 }; });
+
+      registros.forEach(r => {
+        const d = new Date(r.created_at);
+        const kg = parseFloat(r.kilos_totales || 0);
+        const pz = parseInt(r.piezas_calculadas || 0);
+
+        if (d.toLocaleDateString('es-MX') === hoyStr) {
+          kilosHoy += kg;
+          piezasHoy += pz;
+        }
+        if (d.getMonth() === mesActual && d.getFullYear() === anioActual) {
+          kilosMesAct += kg;
+          if (porMaquina[r.maquina_id]) porMaquina[r.maquina_id].actual += kg;
+        }
+        if (d.getMonth() === mesPasado && d.getFullYear() === anioMesPasado) {
+          kilosMesAnt += kg;
+          if (porMaquina[r.maquina_id]) porMaquina[r.maquina_id].anterior += kg;
+        }
+      });
+
+      document.getElementById('kpi-kilos-hoy').textContent = `${kilosHoy.toFixed(1)} kg`;
+      document.getElementById('kpi-piezas-hoy').textContent = piezasHoy.toLocaleString();
+      document.getElementById('kpi-mes-actual').textContent = `${kilosMesAct.toFixed(1)} kg`;
+      document.getElementById('kpi-mes-anterior').textContent = `Mes pasado: ${kilosMesAnt.toFixed(1)} kg`;
+
+      const alertasActivas = maquinas.filter(m => m.estado_actual !== 'activa').length;
+      document.getElementById('kpi-alertas').textContent = alertasActivas;
+
+      document.getElementById('resumen-maquinas-mes').innerHTML = Object.values(porMaquina).map(pm => `
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="flex justify-between font-bold text-sm mb-1">
+            <span>${pm.nombre}</span>
+            <span class="text-emerald-700">${pm.actual.toFixed(1)} kg este mes</span>
+          </div>
+          <div class="text-xs text-slate-500">Mes pasado: ${pm.anterior.toFixed(1)} kg</div>
+        </div>
+      `).join('');
+    }
+
+    // Modal de Estado e Incidencias
+    function abrirModalEstado(id, nombre, estadoActual) {
+      document.getElementById('modal-maq-id').value = id;
+      document.getElementById('modal-maq-titulo').textContent = `Estado: ${nombre}`;
+      document.getElementById('modal-motivo-texto').value = '';
+      seleccionarEstadoModal(estadoActual);
+      document.getElementById('modal-estado').classList.remove('hidden');
+      document.getElementById('modal-estado').classList.add('flex');
+    }
+
+    function cerrarModalEstado() {
+      document.getElementById('modal-estado').classList.add('hidden');
+      document.getElementById('modal-estado').classList.remove('flex');
+    }
+
+    function seleccionarEstadoModal(estado) {
+      estadoSeleccionadoTemp = estado;
+      const box = document.getElementById('modal-motivo-box');
+      if (estado === 'activa') box.classList.add('hidden');
+      else box.classList.remove('hidden');
+    }
+
+    async function confirmarCambioEstado() {
+      const maqId = document.getElementById('modal-maq-id').value;
+      const motivo = document.getElementById('modal-motivo-texto').value.trim();
+
+      if (estadoSeleccionadoTemp !== 'activa' && !motivo) {
+        alert('Por favor escribe cuál es el problema o falla.');
+        return;
+      }
+
+      await db.from('prod_maquinas').update({ estado_actual: estadoSeleccionadoTemp }).eq('id', maqId);
+
+      if (estadoSeleccionadoTemp !== 'activa') {
+        await db.from('prod_incidencias').insert([{
+          maquina_id: maqId,
+          motivo: `[${estadoSeleccionadoTemp === 'parada' ? 'PARO' : 'FALLA'}] ${motivo}`
+        }]);
+      }
+
+      cerrarModalEstado();
+      await cargarCatalogos();
+      await cargarIncidencias();
+    }
+
+    function renderIncidencias() {
+      const cont = document.getElementById('lista-incidencias');
+      if (!incidencias.length) {
+        cont.innerHTML = '<p class="text-sm text-slate-400">Sin fallas reportadas.</p>';
+        return;
+      }
+      cont.innerHTML = incidencias.map(inc => `
+        <div class="p-3 rounded-xl border ${inc.resuelto ? 'bg-slate-50 border-slate-200' : 'bg-rose-50 border-rose-200'} flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-500">${inc.prod_maquinas?.nombre || 'Máquina'} • ${new Date(inc.created_at).toLocaleString('es-MX')}</div>
+            <div class="text-sm font-semibold text-slate-900 mt-0.5">${inc.motivo}</div>
+          </div>
+          ${inc.resuelto
+            ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-lg">Resuelto</span>'
+            : `<button onclick="resolverIncidencia('${inc.id}')" class="text-xs font-bold bg-white border border-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-100">Marcar resuelto</button>`
+          }
+        </div>
+      `).join('');
+    }
+
+    async function resolverIncidencia(id) {
+      await db.from('prod_incidencias').update({ resuelto: true, fecha_fin: new Date().toISOString() }).eq('id', id);
+      await cargarIncidencias();
+    }
+
+    // Navegación entre pestañas
+    function switchTab(tab) {
+      ['planta', 'monitor', 'admin'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`btn-tab-${t}`);
+        btn.className = t === tab
+          ? 'tab-active px-4 py-2 rounded-lg text-sm font-semibold transition'
+          : 'tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition';
+      });
+    }
+
+    // Panel Admin
+    function desbloquearAdmin() {
+      const pin = document.getElementById('admin-pin-input').value;
+      if (pin === '1234') {
+        document.getElementById('admin-lock').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+      } else {
+        alert('PIN incorrecto');
+      }
+    }
+
+    function renderAdminBadges() {
+      document.getElementById('lista-roscas-badges').innerHTML = roscas.map(r =>
+        `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">${r.nombre}</span>`
+      ).join('');
+
+      document.getElementById('lista-ops-badges').innerHTML = operadores.map(o =>
+        `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">${o.nombre}</span>`
+      ).join('');
+    }
+
+    async function crearMaquina(e) {
+      e.preventDefault();
+      await db.from('prod_maquinas').insert([{
+        nombre: document.getElementById('new-maq-nombre').value.trim(),
+        tipo: document.getElementById('new-maq-tipo').value,
+        cavidades_totales: parseInt(document.getElementById('new-maq-cav').value) || 1
+      }]);
+      e.target.reset();
+      await cargarCatalogos();
+      alert('Máquina agregada');
+    }
+
+    async function crearRosca(e) {
+      e.preventDefault();
+      await db.from('prod_roscas').insert([{
+        nombre: document.getElementById('new-rosca-nombre').value.trim().toUpperCase()
+      }]);
+      e.target.reset();
+      await cargarCatalogos();
+      alert('Rosca agregada');
+    }
+
+    async function crearProducto(e) {
+      e.preventDefault();
+      await db.from('prod_productos').insert([{
+        nombre: document.getElementById('new-prod-nombre').value.trim(),
+        rosca: document.getElementById('new-prod-rosca').value,
+        material: document.getElementById('new-prod-mat').value.trim(),
+        peso_unitario_gr: parseFloat(document.getElementById('new-prod-peso').value)
+      }]);
+      e.target.reset();
+      await cargarCatalogos();
+      alert('Producto agregado');
+    }
+
+    async function crearOperador(e) {
+      e.preventDefault();
+      await db.from('prod_operadores').insert([{
+        nombre: document.getElementById('new-op-nombre').value.trim()
+      }]);
+      e.target.reset();
+      await cargarCatalogos();
+      alert('Operador(a) agregado(a)');
+    }
+
+    init();
+  </script>
+</body>
+</html>
